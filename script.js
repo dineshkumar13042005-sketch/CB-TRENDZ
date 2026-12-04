@@ -2065,6 +2065,11 @@ function resetCheckoutSteps() {
   if (badgeText) badgeText.textContent = 'Step 1 of 2';
   if (headingText) headingText.textContent = 'Enter Delivery Details';
 
+  const btnGotoStep2 = document.getElementById('btn-goto-step-2');
+  const btnGotoText = document.getElementById('btn-goto-step-2-text');
+  if (btnGotoStep2) btnGotoStep2.disabled = false;
+  if (btnGotoText) btnGotoText.textContent = 'Proceed to Pay (Cashfree) →';
+
   isPaymentSignalPending = false;
   hasUserOpenedPhonePe = false;
   isProcessingPayment = false;
@@ -2144,7 +2149,7 @@ async function goToPaymentStep() {
     pincode: pinDigits
   };
 
-  // Populate delivery recap banner in Step 2
+  // Populate delivery recap banner in Step 2 (used only as fallback if Cashfree keys aren't configured)
   const recapName = document.getElementById('recap-name');
   const recapPhone = document.getElementById('recap-phone');
   const recapAddress = document.getElementById('recap-address');
@@ -2153,47 +2158,19 @@ async function goToPaymentStep() {
   if (recapPhone) recapPhone.textContent = currentCustomer.phone;
   if (recapAddress) recapAddress.textContent = `${currentCustomer.address}, ${currentCustomer.city} - ${currentCustomer.pincode}`;
 
-  // Switch to Step 2
-  const step1 = document.getElementById('step-view-details');
-  const step2 = document.getElementById('step-view-payment');
-  const tab1 = document.getElementById('step-tab-1');
-  const tab2 = document.getElementById('step-tab-2');
-  const badgeText = document.getElementById('modal-step-title-badge');
-  const headingText = document.getElementById('modal-heading-text');
+  const btnGotoStep2 = document.getElementById('btn-goto-step-2');
+  const btnGotoText = document.getElementById('btn-goto-step-2-text');
+  if (btnGotoStep2) btnGotoStep2.disabled = true;
+  if (btnGotoText) btnGotoText.textContent = 'Connecting to Cashfree...';
 
-  if (step1) step1.style.display = 'none';
-  if (step2) step2.style.display = 'block';
+  const resetProceedBtn = () => {
+    if (btnGotoStep2) btnGotoStep2.disabled = false;
+    if (btnGotoText) btnGotoText.textContent = 'Proceed to Pay (Cashfree) →';
+  };
 
-  if (tab1) {
-    tab1.classList.remove('active');
-    tab1.classList.add('completed');
-  }
-  if (tab2) {
-    tab2.classList.add('active');
-  }
-
-  if (badgeText) badgeText.textContent = 'Step 2 of 2';
-  if (headingText) headingText.textContent = 'Cashfree & UPI Payment';
-
-  // Prepare UI for genuine server order creation
   isOrderConfirmed = false;
-  const signalCard = document.getElementById('payment-signal-card');
-  const signalTitle = document.getElementById('signal-status-title');
-  const signalDesc = document.getElementById('signal-status-desc');
-  const signalCore = document.getElementById('signal-radar-core');
-  const scannerImg = document.getElementById('phonepe-scanner-img');
-  const amountTag = document.getElementById('scanner-amount-tag');
 
-  if (signalCard) signalCard.classList.remove('signal-detected');
-  if (signalCore) signalCore.textContent = '⏳';
-  if (signalTitle) signalTitle.textContent = 'Creating Verified Order...';
-  if (signalDesc) signalDesc.textContent = 'Contacting server to verify prices and generate real payment details...';
-  if (amountTag) amountTag.textContent = 'Generating real dynamic UPI QR...';
-
-  const modalCard = document.querySelector('.checkout-modal-card');
-  if (modalCard) modalCard.scrollTop = 0;
-
-  // Request genuine order from Cashfree backend server (/api/create-order)
+  // Create verified Cashfree order on backend, then redirect directly to Cashfree Payment Page
   try {
     const res = await fetch(`${API_BASE}/api/create-order`, {
       method: 'POST',
@@ -2205,10 +2182,9 @@ async function goToPaymentStep() {
     });
 
     const data = await res.json();
-    if (!data.success) {
-      showToast(data.message || 'Error generating order on server.');
-      if (signalTitle) signalTitle.textContent = '⚠️ Payment Setup Notice';
-      if (signalDesc) signalDesc.textContent = data.message || 'Please check payment server configuration.';
+    if (!res.ok || !data.success) {
+      resetProceedBtn();
+      showToast(data.message || 'Unable to start Cashfree checkout. Please try again.');
       return;
     }
 
@@ -2224,10 +2200,67 @@ async function goToPaymentStep() {
       }));
     } catch (e) {}
 
+    // Automatically open Cashfree Hosted Payment Page when Cashfree session is ready
+    if (data.paymentSessionId && !data.isSandboxMock && typeof window.Cashfree !== 'undefined') {
+      const cf = getCashfreeSdkInstance();
+      if (cf) {
+        if (btnGotoText) btnGotoText.textContent = 'Redirecting to Cashfree...';
+        showToast('Redirecting to Cashfree Payment Page...');
+        cf.checkout({
+          paymentSessionId: data.paymentSessionId,
+          redirectTarget: '_self'
+        }).then((result) => {
+          resetProceedBtn();
+          if (result && result.error) {
+            console.warn('Cashfree checkout notice:', result.error);
+            showToast(result.error.message || 'Cashfree checkout could not be completed.');
+          }
+          if (result && result.paymentDetails) {
+            checkPaymentStatusOnce(data.orderId, true);
+          }
+        }).catch((cfErr) => {
+          resetProceedBtn();
+          console.error('Cashfree checkout error:', cfErr);
+          showToast('Error opening Cashfree page: ' + (cfErr.message || 'Please retry.'));
+        });
+        return;
+      }
+    }
+
+    // Fallback to Step 2 UPI/QR UI when running without live Cashfree keys
+    resetProceedBtn();
+    const step1 = document.getElementById('step-view-details');
+    const step2 = document.getElementById('step-view-payment');
+    const tab1 = document.getElementById('step-tab-1');
+    const tab2 = document.getElementById('step-tab-2');
+    const badgeText = document.getElementById('modal-step-title-badge');
+    const headingText = document.getElementById('modal-heading-text');
+    const signalCard = document.getElementById('payment-signal-card');
+    const signalTitle = document.getElementById('signal-status-title');
+    const signalDesc = document.getElementById('signal-status-desc');
+    const signalCore = document.getElementById('signal-radar-core');
+    const scannerImg = document.getElementById('phonepe-scanner-img');
+    const amountTag = document.getElementById('scanner-amount-tag');
+
+    if (step1) step1.style.display = 'none';
+    if (step2) step2.style.display = 'block';
+    if (tab1) {
+      tab1.classList.remove('active');
+      tab1.classList.add('completed');
+    }
+    if (tab2) tab2.classList.add('active');
+    if (badgeText) badgeText.textContent = 'Step 2 of 2';
+    if (headingText) headingText.textContent = 'Cashfree & UPI Payment';
+
+    const modalCard = document.querySelector('.checkout-modal-card');
+    if (modalCard) modalCard.scrollTop = 0;
+
+    if (signalCard) signalCard.classList.remove('signal-detected');
+    if (signalCore) signalCore.textContent = '⏳';
+
     const phonepeAmountEl = document.getElementById('phonepe-amount-display');
     if (phonepeAmountEl) phonepeAmountEl.textContent = formatINR(data.amount);
 
-    // Set Real Dynamic UPI QR Image
     if (data.qrImageUrl && scannerImg) {
       scannerImg.src = data.qrImageUrl;
     } else if (typeof window.QRious !== 'undefined' && scannerImg) {
@@ -2245,14 +2278,12 @@ async function goToPaymentStep() {
     if (signalTitle) signalTitle.textContent = 'Listening for Real Payment...';
     if (signalDesc) signalDesc.textContent = 'Tap PhonePe or Google Pay above on mobile, or scan the QR code with any UPI app.';
 
-    // Start live server payment status polling
     startPaymentStatusPolling(data.orderId);
 
   } catch (err) {
+    resetProceedBtn();
     console.error('Error contacting backend server:', err);
-    showToast('Could not connect to payment backend server. Make sure "node server.js" is running.');
-    if (signalTitle) signalTitle.textContent = '⚠️ Backend Offline';
-    if (signalDesc) signalDesc.textContent = 'Start the backend server on port 5000 to enable real payment processing.';
+    showToast('Could not connect to payment server. Please check your connection.');
   }
 }
 

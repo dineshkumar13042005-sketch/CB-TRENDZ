@@ -539,15 +539,19 @@ app.post('/api/cashfree/create-order', async (req, res) => {
           paymentSessionId = cfData.payment_session_id;
           cfOrderId = cfData.cf_order_id;
         } else {
-          console.warn('⚠️ Cashfree API error:', cfData.message || cfData);
-          // If keys invalid or sandbox error, generate sandbox test session
-          paymentSessionId = `session_sandbox_demo_${Date.now()}`;
-          isSandboxMock = true;
+          console.error('⚠️ Cashfree API error:', cfData.message || cfData);
+          return res.status(cfRes.status || 502).json({
+            success: false,
+            message: cfData.message || 'Cashfree rejected order creation.',
+            code: cfData.code || 'CASHFREE_ORDER_ERROR'
+          });
         }
       } catch (apiErr) {
         console.error('Error contacting Cashfree API:', apiErr.message);
-        paymentSessionId = `session_sandbox_demo_${Date.now()}`;
-        isSandboxMock = true;
+        return res.status(502).json({
+          success: false,
+          message: 'Unable to reach Cashfree Payment Gateway: ' + apiErr.message
+        });
       }
     } else {
       // Running in sandbox demo mode before user inputs real Cashfree keys
