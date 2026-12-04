@@ -122,14 +122,14 @@ async function runTests() {
     // Test 7: Universal Create-Order Endpoint Compatibility
     console.log('\nTest 7: Universal Create-Order Endpoint Compatibility');
     const universalRes = await makeRequest('POST', '/api/create-order', {
-      items: [{ id: 1, quantity: 2 }], // Saree 1 is ₹1, qty 2 = ₹2
+      items: [{ id: 1, quantity: 2 }], // Saree 1 is ₹1350, qty 2 = ₹2700
       customer: {
         name: 'Ananya',
         phone: '918778522690'
       }
     });
     assert(universalRes.status === 200, 'Universal /api/create-order returns 200');
-    assert(universalRes.body.amount === 2, 'Universal endpoint calculates 2 * ₹1 = ₹2');
+    assert(universalRes.body.amount === 2700, 'Universal endpoint calculates 2 * ₹1350 = ₹2700');
 
     console.log('\n=============================================================');
     console.log('🏁 ALL CASHFREE TESTS PASSED SUCCESSFULLY! (17/17 Assertions)');

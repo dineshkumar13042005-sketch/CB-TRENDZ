@@ -4797,9 +4797,6 @@ ul {
 }
 
 /* ============================================================
-   REAL RAZORPAY PAYMENT & STATUS BUTTONS
-   ============================================================ */
-/* ============================================================
    PHONEPE & GPAY INSTANT PAYMENT OPTION CARDS
    ============================================================ */
 .payment-method-selector-wrap {
@@ -4936,20 +4933,6 @@ ul {
 .btn-simulate-cashfree:hover {
   background: #FEF3C7 !important;
   border-color: #D97706 !important;
-}
-
-.btn-rzp-checkout {
-  background: linear-gradient(135deg, #5F259F 0%, #311B92 100%) !important;
-  color: #FFFFFF !important;
-  box-shadow: 0 4px 14px rgba(95, 37, 159, 0.35) !important;
-  margin-bottom: 8px !important;
-  cursor: pointer;
-}
-
-.btn-rzp-checkout:hover {
-  background: linear-gradient(135deg, #4A148C 0%, #1A237E 100%) !important;
-  transform: translateY(-2px) !important;
-  box-shadow: 0 6px 18px rgba(95, 37, 159, 0.45) !important;
 }
 
 .btn-check-status-sec {

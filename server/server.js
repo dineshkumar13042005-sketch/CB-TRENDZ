@@ -1,17 +1,15 @@
 /**
- * CB TRENDZ — Real Cashfree & Razorpay Payment Server
+ * CB TRENDZ — Real Cashfree Payment Server
  * Implements:
- *  - GET  /api/config                 : Public gateway configuration (Cashfree primary, Razorpay secondary)
+ *  - GET  /api/config                 : Public Cashfree gateway configuration
  *  - GET  /api/catalog                : Server master catalog with strict pricing
  *  - POST /api/cashfree/create-order  : Creates Cashfree order & generates payment_session_id
  *  - GET  /api/cashfree/order-status/:orderId : Live server-side Cashfree payment verification & polling
  *  - POST /api/cashfree-webhook       : Verifies HMAC-SHA256 signature using raw body for Cashfree events
  *  - POST /api/cashfree/simulate-test-payment : Sandbox test payment simulator for instant local testing
- *  - POST /api/create-order           : Razorpay / Universal order creation
+ *  - POST /api/create-order           : Universal Cashfree order creation
  *  - POST /api/create-qr              : Dynamic UPI QR code generation
  *  - GET  /api/payment-status/:orderId: Unified live payment verification & polling
- *  - POST /api/razorpay-webhook       : Razorpay webhook verification
- *  - POST /api/verify-payment         : Razorpay modal signature verification
  */
 
 'use strict';
@@ -24,18 +22,6 @@ const crypto = require('crypto');
 require('dotenv').config({ path: path.join(__dirname, '.env') });
 require('dotenv').config({ path: path.join(__dirname, '..', '.env') });
 
-// Optional Razorpay SDK for dual-gateway compatibility
-let Razorpay = null;
-try {
-  Razorpay = require('razorpay');
-} catch (e) {
-  try {
-    Razorpay = require(path.join(__dirname, '..', 'node_modules', 'razorpay'));
-  } catch (err) {
-    // Razorpay not available, Cashfree is primary
-  }
-}
-
 const app = express();
 const PORT = process.env.PORT || 5000;
 
@@ -43,7 +29,7 @@ const PORT = process.env.PORT || 5000;
 app.use(cors({
   origin: '*',
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
-  allowedHeaders: ['Content-Type', 'Authorization', 'x-razorpay-signature', 'x-webhook-signature', 'x-webhook-timestamp']
+  allowedHeaders: ['Content-Type', 'Authorization', 'x-webhook-signature', 'x-webhook-timestamp']
 }));
 
 // Save raw body buffer for HMAC-SHA256 webhook signature verification
@@ -97,7 +83,6 @@ function findOrder(identifier) {
     o.orderId === identifier ||
     o.cfOrderId === identifier ||
     o.paymentSessionId === identifier ||
-    o.razorpayOrderId === identifier ||
     o.qrId === identifier ||
     o.paymentId === identifier
   ) || null;
@@ -427,7 +412,7 @@ function verifyCartItems(items) {
 function isPlaceholderKey(key) {
   if (!key) return true;
   const lower = key.toLowerCase();
-  return lower.includes('your') || lower.includes('dummy') || lower.includes('placeholder') || lower.includes('rzp_test_your');
+  return lower.includes('your') || lower.includes('dummy') || lower.includes('placeholder');
 }
 
 function getCashfreeConfig() {
@@ -444,25 +429,6 @@ function getCashfreeConfig() {
   return { appId, secretKey, env, apiVersion, isConfigured, baseUrl };
 }
 
-/**
- * Razorpay Instance Factory
- */
-function getRazorpayInstance() {
-  const keyId = (process.env.RAZORPAY_KEY_ID || '').trim();
-  const keySecret = (process.env.RAZORPAY_KEY_SECRET || '').trim();
-  const isKeyPresent = Boolean(keyId && keySecret && !isPlaceholderKey(keyId) && !isPlaceholderKey(keySecret));
-
-  if (Razorpay && isKeyPresent) {
-    try {
-      const instance = new Razorpay({ key_id: keyId, key_secret: keySecret });
-      return { instance, keyId, keySecret, isConfigured: true };
-    } catch (err) {
-      console.error('Failed to initialize Razorpay SDK instance:', err);
-    }
-  }
-  return { instance: null, keyId, keySecret, isConfigured: false };
-}
-
 /* ============================================================
    ROUTES
    ============================================================ */
@@ -473,7 +439,6 @@ function getRazorpayInstance() {
  */
 app.get('/api/config', (req, res) => {
   const cf = getCashfreeConfig();
-  const rzp = getRazorpayInstance();
 
   res.json({
     success: true,
@@ -487,10 +452,6 @@ app.get('/api/config', (req, res) => {
       appId: cf.appId,
       env: cf.env === 'PRODUCTION' ? 'production' : 'sandbox',
       apiVersion: cf.apiVersion
-    },
-    razorpay: {
-      isConfigured: rzp.isConfigured,
-      keyId: rzp.keyId || ''
     }
   });
 });
@@ -926,73 +887,16 @@ app.post('/api/cashfree-webhook', (req, res) => {
 
 /**
  * ============================================================
- * UNIFIED & RAZORPAY COMPATIBILITY APIS
+ * UNIFIED PAYMENT COMPATIBILITY APIS
  * ============================================================
  */
 
 /**
  * POST /api/create-order
- * Universal order endpoint: Creates Cashfree order (or Razorpay fallback)
+ * Universal order endpoint: Creates Cashfree order
  */
 app.post('/api/create-order', async (req, res) => {
-  // Delegate to Cashfree order creation by default
-  const cf = getCashfreeConfig();
-  if (cf.isConfigured || !process.env.RAZORPAY_KEY_ID) {
-    return app._router.handle({ ...req, url: '/api/cashfree/create-order' }, res);
-  }
-
-  // Fallback to Razorpay if specifically configured
-  try {
-    const { items, customer } = req.body;
-    if (!customer || !customer.name || !customer.phone) {
-      return res.status(400).json({ success: false, message: 'Customer details required.' });
-    }
-    const { verifiedItems, totalInINR, totalInPaise } = verifyCartItems(items);
-    const orderId = `CBT-${Date.now()}-${Math.floor(1000 + Math.random() * 9000)}`;
-
-    const rzp = getRazorpayInstance();
-    let razorpayOrderId = `order_test_${Date.now()}`;
-    if (rzp.isConfigured) {
-      try {
-        const rzpOrder = await rzp.instance.orders.create({
-          amount: totalInPaise,
-          currency: 'INR',
-          receipt: orderId
-        });
-        razorpayOrderId = rzpOrder.id;
-      } catch (e) {
-        console.warn('Razorpay error:', e.message);
-      }
-    }
-
-    const newOrder = {
-      orderId,
-      razorpayOrderId,
-      amount: totalInINR,
-      amountInPaise: totalInPaise,
-      currency: 'INR',
-      customer,
-      items: verifiedItems,
-      paymentStatus: 'PENDING',
-      paymentMethod: 'RAZORPAY',
-      createdAt: new Date().toISOString()
-    };
-    saveOrder(newOrder);
-
-    res.json({
-      success: true,
-      orderId,
-      razorpayOrderId,
-      amount: totalInINR,
-      amountInPaise: totalInPaise,
-      currency: 'INR',
-      keyId: rzp.keyId,
-      customer,
-      items: verifiedItems
-    });
-  } catch (err) {
-    res.status(500).json({ success: false, message: err.message });
-  }
+  return app._router.handle({ ...req, url: '/api/cashfree/create-order' }, res);
 });
 
 /**

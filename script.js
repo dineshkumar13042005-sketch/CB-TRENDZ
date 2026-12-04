@@ -1892,7 +1892,7 @@ function initEvents() {
   const btnEditDetails = document.getElementById('btn-edit-details');
   const btnBackToStep1 = document.getElementById('btn-back-to-step1');
   const checkoutDetailsForm = document.getElementById('checkout-details-form');
-  const btnOpenCashfreeCheckout = document.getElementById('btn-open-cashfree-checkout') || document.getElementById('btn-open-rzp-checkout');
+  const btnOpenCashfreeCheckout = document.getElementById('btn-open-cashfree-checkout');
   const btnSimulateCashfree = document.getElementById('btn-simulate-cashfree');
   const btnManualCheckStatus = document.getElementById('btn-manual-check-status');
   const successModalClose = document.getElementById('success-modal-close');
@@ -1931,7 +1931,7 @@ function initEvents() {
   if (btnConfirmPaidOrder) btnConfirmPaidOrder.addEventListener('click', confirmPaidOrder);
   if (btnManualCheckStatus) {
     btnManualCheckStatus.addEventListener('click', () => {
-      const activeOrder = currentCashfreeOrder || currentRazorpayOrder;
+      const activeOrder = currentCashfreeOrder;
       if (activeOrder && activeOrder.orderId) {
         checkPaymentStatusOnce(activeOrder.orderId, true);
       } else {
@@ -1997,7 +1997,7 @@ if (document.readyState === 'loading') {
 
 
 /* ============================================================
-   11. REAL CASHFREE & RAZORPAY PAYMENT ENGINE (Dynamic UPI QR & Modal Checkout)
+   11. REAL CASHFREE PAYMENT ENGINE (Dynamic UPI QR & Modal Checkout)
    ============================================================ */
 const PAYMENT_FRONTEND_CONFIG = {
   storeName: 'CB TRENDZ',
@@ -2013,7 +2013,6 @@ const API_BASE = (typeof window !== 'undefined' && window.location && (window.lo
 let currentCheckoutItems = [];
 let currentCustomer = null;
 let currentCashfreeOrder = null;
-let currentRazorpayOrder = null;
 let cashfreeGatewayConfig = null;
 let cashfreeSdkInstance = null;
 let paymentStatusPollingInterval = null;
@@ -2210,7 +2209,6 @@ async function goToPaymentStep() {
     }
 
     currentCashfreeOrder = data;
-    currentRazorpayOrder = data; // backward compatibility
 
     const phonepeAmountEl = document.getElementById('phonepe-amount-display');
     if (phonepeAmountEl) phonepeAmountEl.textContent = formatINR(data.amount);
@@ -2332,7 +2330,7 @@ function getCashfreeSdkInstance() {
 
 // Real PhonePe UPI Payment
 function payWithPhonePe() {
-  const order = currentCashfreeOrder || currentRazorpayOrder;
+  const order = currentCashfreeOrder;
   const amount = order ? order.amount : (currentCheckoutItems.reduce((s, i) => s + (i.price * i.quantity), 0));
   const orderId = order ? order.orderId : ('CBT_' + Date.now());
   const upiId = '8778522690@upi';
@@ -2359,7 +2357,7 @@ function payWithPhonePe() {
 
 // Real Google Pay (GPay) Payment
 function payWithGooglePay() {
-  const order = currentCashfreeOrder || currentRazorpayOrder;
+  const order = currentCashfreeOrder;
   const amount = order ? order.amount : (currentCheckoutItems.reduce((s, i) => s + (i.price * i.quantity), 0));
   const orderId = order ? order.orderId : ('CBT_' + Date.now());
   const upiId = '8778522690@upi';
@@ -2386,7 +2384,7 @@ function payWithGooglePay() {
 
 // Real Cashfree Payment Gateway (Cards, NetBanking, All UPI)
 function openCashfreeCheckoutModal(customSessionId) {
-  const order = currentCashfreeOrder || currentRazorpayOrder;
+  const order = currentCashfreeOrder;
   if (!order) {
     showToast('Payment order is initializing, please wait a moment...');
     return;
@@ -2426,7 +2424,7 @@ function openCashfreeCheckoutModal(customSessionId) {
 
 // Confirm Payment & Open WhatsApp Receipt immediately with Saree Details & Photos
 function confirmPaidOrder() {
-  const order = currentCashfreeOrder || currentRazorpayOrder;
+  const order = currentCashfreeOrder;
   if (!order || !order.orderId) {
     showToast('No active order found.');
     return;
@@ -2459,11 +2457,6 @@ function confirmPaidOrder() {
   }).catch(err => {
     console.warn('Backend payment confirmation update notice:', err);
   });
-}
-
-// Backward-compatible Razorpay checkout opener
-function openRazorpayCheckoutModal() {
-  openCashfreeCheckoutModal();
 }
 
 // Automatically check order status when customer is redirected back from Cashfree
@@ -2685,7 +2678,7 @@ function executeOrderConfirmation(paymentResult) {
   isOrderConfirmed = true;
   stopPaymentStatusPolling();
 
-  const orderId = paymentResult?.orderId || orderData?.orderId || currentCashfreeOrder?.orderId || currentRazorpayOrder?.orderId || ('CBT-' + Math.floor(100000 + Math.random() * 900000));
+  const orderId = paymentResult?.orderId || orderData?.orderId || currentCashfreeOrder?.orderId || ('CBT-' + Math.floor(100000 + Math.random() * 900000));
   const paymentId = paymentResult?.paymentId || orderData?.paymentId || ('cf_pay_' + Date.now().toString(36));
   const transactionRef = paymentResult?.transactionRef || orderData?.bankTxnId || paymentId;
   const totalAmount = paymentResult?.amount || orderData?.amount || items.reduce((sum, item) => sum + (item.price * item.quantity), 0);
@@ -2758,7 +2751,6 @@ function executeOrderConfirmation(paymentResult) {
   currentCheckoutItems = [];
   currentCustomer = null;
   currentCashfreeOrder = null;
-  currentRazorpayOrder = null;
 }
 
 // Display Order Success Screen & Printable Receipt
