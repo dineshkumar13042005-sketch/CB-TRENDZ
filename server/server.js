@@ -19,8 +19,8 @@ const cors = require('cors');
 const path = require('path');
 const fs = require('fs');
 const crypto = require('crypto');
-require('dotenv').config({ path: path.join(__dirname, '.env') });
 require('dotenv').config({ path: path.join(__dirname, '..', '.env') });
+require('dotenv').config({ path: path.join(__dirname, '.env') });
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -418,7 +418,12 @@ function isPlaceholderKey(key) {
 function getCashfreeConfig() {
   const appId = (process.env.CASHFREE_APP_ID || '').trim();
   const secretKey = (process.env.CASHFREE_SECRET_KEY || '').trim();
-  const env = (process.env.CASHFREE_ENV || 'TEST').trim().toUpperCase();
+  let env = (process.env.CASHFREE_ENV || 'TEST').trim().toUpperCase();
+  if (secretKey.startsWith('cfsk_ma_prod_')) {
+    env = 'PRODUCTION';
+  } else if (secretKey.startsWith('cfsk_ma_test_')) {
+    env = 'TEST';
+  }
   const apiVersion = process.env.CASHFREE_API_VERSION || '2023-08-01';
   const isConfigured = Boolean(appId && secretKey && !isPlaceholderKey(appId) && !isPlaceholderKey(secretKey));
 
@@ -512,7 +517,7 @@ app.post('/api/cashfree/create-order', async (req, res) => {
             customer_email: customerEmail
           },
           order_meta: {
-            return_url: `${req.protocol}://${req.get('host')}/?cf_order_id={order_id}`
+            return_url: `${req.protocol}://${req.get('host')}/payment-return.html?order_id={order_id}`
           },
           order_note: `CB TRENDZ Saree Order: ${orderId}`
         };
@@ -594,6 +599,7 @@ app.post('/api/cashfree/create-order', async (req, res) => {
       currency: 'INR',
       isSandboxMock,
       gateway: 'cashfree',
+      cashfreeEnv: cf.env === 'PRODUCTION' ? 'production' : 'sandbox',
       upiUri,
       qrImageUrl: qrImageUrl || 'images/scanner.jpeg',
       customer: newOrder.customer,
@@ -942,7 +948,7 @@ app.post('/api/create-qr', async (req, res) => {
               customer_email: customer.email || `${cleanPhone}@cbtrendz.com`
             },
             order_meta: {
-              return_url: `${req.protocol}://${req.get('host')}/?cf_order_id={order_id}`
+              return_url: `${req.protocol}://${req.get('host')}/payment-return.html?order_id={order_id}`
             }
           })
         });
@@ -1028,6 +1034,18 @@ app.get('/api/payment-status/:orderId', async (req, res) => {
     amount: order.amount,
     message: 'Waiting for genuine payment confirmation...'
   });
+});
+
+/**
+ * GET & POST /api/verify-payment
+ * Matches Vercel serverless route /api/verify-payment for Cashfree order verification
+ */
+app.all('/api/verify-payment', (req, res) => {
+  const orderId = (req.query?.order_id || req.query?.orderId || req.body?.order_id || req.body?.orderId || '').trim();
+  if (!orderId) {
+    return res.status(400).json({ success: false, status: 'INVALID_REQUEST', message: 'order_id is required.' });
+  }
+  return app._router.handle({ ...req, method: 'GET', url: `/api/cashfree/order-status/${encodeURIComponent(orderId)}` }, res);
 });
 
 /**

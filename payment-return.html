@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Payment Status | CB TRENDZ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Jost:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .return-page-wrap {
+      min-height: calc(100vh - 140px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 16px;
+      background: linear-gradient(180deg, #FAF7F2 0%, #F4ECE1 100%);
+    }
+    .return-card {
+      width: 100%;
+      max-width: 620px;
+      background: #FFFFFF;
+      border-radius: 14px;
+      border: 1px solid #ECE5DC;
+      box-shadow: 0 12px 36px rgba(56, 12, 22, 0.09);
+      padding: 32px 26px;
+      text-align: center;
+    }
+    .return-icon {
+      width: 68px;
+      height: 68px;
+      margin: 0 auto 16px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      font-weight: 700;
+    }
+    .return-icon.loading {
+      background: #FEF3C7;
+      color: #B45309;
+      animation: pulseBadge 1.5s infinite;
+    }
+    .return-icon.paid {
+      background: #D1FAE5;
+      color: #047857;
+    }
+    .return-icon.failed {
+      background: #FEE2E2;
+      color: #B91C1C;
+    }
+    @keyframes pulseBadge {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+    }
+    .return-title {
+      font-family: var(--font-serif);
+      font-size: 2rem;
+      color: var(--maroon-dark);
+      margin-bottom: 8px;
+    }
+    .return-sub {
+      color: var(--charcoal-light);
+      font-size: 0.95rem;
+      margin-bottom: 22px;
+      line-height: 1.5;
+    }
+    .return-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 20px;
+    }
+    .btn-return-home {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: var(--maroon-primary);
+      color: #FFFFFF;
+      padding: 13px 20px;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      transition: background 0.2s ease;
+    }
+    .btn-return-home:hover {
+      background: var(--maroon-hover);
+    }
+  </style>
+</head>
+<body>
+  <header class="navbar">
+    <div class="nav-container">
+      <a href="index.html" class="nav-brand" aria-label="CB TRENDZ Home">
+        <img src="cb-trendz-logo-hd.png" alt="CB TRENDZ" class="brand-logo-img" onerror="this.onerror=null; this.src='cb-trendz-logo-transparent.png';" />
+      </a>
+      <nav class="nav-menu">
+        <a href="index.html" class="nav-item">← Back to Shop</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="return-page-wrap">
+    <div class="return-card" id="return-status-card">
+      <div class="return-icon loading">⏳</div>
+      <h1 class="return-title">Verifying Your Payment...</h1>
+      <p class="return-sub">Please wait while we confirm your transaction directly with Cashfree Payments.</p>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      const API_BASE = (window.location.protocol === 'file:' ||
+        ((window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') &&
+         window.location.port && window.location.port !== '5000'))
+        ? 'http://localhost:5000'
+        : '';
+
+      const params = new URLSearchParams(window.location.search);
+      const orderId = params.get('order_id') || params.get('cf_order_id') || '';
+      const card = document.getElementById('return-status-card');
+
+      function formatINR(val) {
+        return '₹ ' + Number(val || 0).toLocaleString('en-IN');
+      }
+
+      function getPublicPhotoUrl(localPath) {
+        if (!localPath) return '';
+        if (localPath.startsWith('http://') || localPath.startsWith('https://')) return localPath;
+        const clean = localPath.replace(/^\.?\//, '');
+        return 'https://raw.githubusercontent.com/dineshkumar13042005-sketch/cb-trendz/main/' + encodeURI(clean);
+      }
+
+      function getPendingOrder() {
+        try {
+          const raw = localStorage.getItem('cbtrendz_pending_order');
+          return raw ? JSON.parse(raw) : null;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function buildWhatsAppUrl(data, pending) {
+        const items = (data.order && data.order.items) || (pending && pending.items) || [];
+        const cust = (data.order && data.order.customer) || (pending && pending.customer) || {};
+        const amount = data.amount || (pending && pending.amount) || 0;
+        const txn = data.transactionRef || data.paymentId || data.orderId;
+
+        const itemsText = items.map((item, idx) => {
+          const photoUrl = getPublicPhotoUrl(item.image);
+          return [
+            `👘 *Saree ${idx + 1}:* ${item.name}`,
+            `   • Quantity: ${item.quantity || 1}`,
+            `   • Price: ₹${((item.price || 0) * (item.quantity || 1)).toLocaleString('en-IN')}`,
+            photoUrl ? `   📸 *Saree Photo:* ${photoUrl}` : ''
+          ].filter(Boolean).join('\n');
+        }).join('\n\n');
+
+        const msg = [
+          `🛍️ *CONFIRMED SAREE ORDER — CB TRENDZ*`,
+          `──────────────────────`,
+          `🆔 *Order ID:* ${data.orderId}`,
+          itemsText ? `\n📦 *SAREES ORDERED:*\n${itemsText}` : '',
+          `\n💰 *TOTAL AMOUNT PAID:* ₹${Number(amount).toLocaleString('en-IN')}`,
+          `💳 *PAYMENT STATUS:* CONFIRMED / PAID (Cashfree)`,
+          `🔢 *TRANSACTION REF:* ${txn}`,
+          cust.name ? `──────────────────────\n📍 *DELIVERY DETAILS:*\n👤 *Name:* ${cust.name}\n📞 *Phone:* ${cust.phone || ''}\n🏠 *Address:* ${cust.address || ''}${cust.city ? ', ' + cust.city : ''}${cust.pincode ? ' - ' + cust.pincode : ''}` : '',
+          `──────────────────────`,
+          `✅ *Payment has been completed via Cashfree. Please confirm and dispatch my saree order.*`
+        ].filter(Boolean).join('\n');
+
+        return 'https://wa.me/918778522690?text=' + encodeURIComponent(msg);
+      }
+
+      function renderPaid(data) {
+        const pending = getPendingOrder();
+        const items = (data.order && data.order.items) || (pending && pending.items) || [];
+        const cust = (data.order && data.order.customer) || (pending && pending.customer) || {};
+        const amount = data.amount || (pending && pending.amount) || 0;
+        const waUrl = buildWhatsAppUrl(data, pending);
+
+        try {
+          localStorage.removeItem('cbtrendz_cart');
+          localStorage.removeItem('cbtrendz_pending_order');
+        } catch (e) {}
+
+        card.innerHTML = `
+          <div class="return-icon paid">✓</div>
+          <h1 class="return-title">Payment Verified &amp; Confirmed!</h1>
+          <p class="return-sub">Thank you${cust.name ? ', <strong>' + cust.name + '</strong>' : ''}! Your Cashfree payment of <strong>${formatINR(amount)}</strong> has been verified.</p>
+
+          <div class="success-receipt-card" style="text-align:left;">
+            <div class="receipt-header-row">
+              <div>
+                <span style="font-size:0.75rem; color:#7A7272; display:block;">ORDER ID</span>
+                <strong class="receipt-order-id">${data.orderId}</strong>
+              </div>
+              <span class="receipt-status-pill">PAID • ${data.paymentMethod || 'Cashfree'}</span>
+            </div>
+
+            <div class="receipt-info-grid">
+              <div>
+                <span>TRANSACTION REF</span>
+                <strong style="color:#10B981;">${data.transactionRef || data.paymentId || data.orderId}</strong>
+              </div>
+              <div>
+                <span>AMOUNT PAID</span>
+                <strong>${formatINR(amount)}</strong>
+              </div>
+              ${cust.address ? `
+                <div style="grid-column: 1 / -1;">
+                  <span>DELIVERY ADDRESS</span>
+                  <p style="margin:0; font-size:0.85rem; color:#443F44;">
+                    ${cust.name || ''} (${cust.phone || ''}) — ${cust.address}${cust.city ? ', ' + cust.city : ''}${cust.pincode ? ' - ' + cust.pincode : ''}
+                  </p>
+                </div>
+              ` : ''}
+            </div>
+
+            ${items.length ? `
+              <div class="receipt-items-list">
+                ${items.map(item => `
+                  <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.86rem; margin-bottom:8px; padding-bottom:6px; border-bottom:1px dashed #EDE5DA;">
+                    <div style="display:flex; align-items:center; gap:10px;">
+                      <img src="${item.image || 'images/saree1.jpg'}" alt="${item.name}" style="width:42px; height:42px; object-fit:cover; border-radius:6px;" />
+                      <div>
+                        <strong>${item.name}</strong>
+                        <div style="font-size:0.75rem; color:#7A7272;">Qty: ${item.quantity || 1}</div>
+                      </div>
+                    </div>
+                    <strong>${formatINR((item.price || 0) * (item.quantity || 1))}</strong>
+                  </div>
+                `).join('')}
+              </div>
+            ` : ''}
+          </div>
+
+          <div class="return-actions">
+            <a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="btn-success-wa">
+              💬 Send Order &amp; Saree Photos on WhatsApp
+            </a>
+            <button type="button" class="btn-success-print" onclick="window.print()">
+              🖨️ Print Invoice Receipt
+            </button>
+            <a href="index.html" class="btn-return-home">
+              🛍️ Continue Shopping
+            </a>
+          </div>
+        `;
+      }
+
+      function renderPending(data) {
+        card.innerHTML = `
+          <div class="return-icon loading">⏳</div>
+          <h1 class="return-title">Payment Processing...</h1>
+          <p class="return-sub">Order <strong>${data.orderId || orderId}</strong> is currently awaiting confirmation from Cashfree. Checking automatically...</p>
+          <div class="return-actions">
+            <button type="button" class="btn-return-home" onclick="window.location.reload()">🔄 Check Status Again</button>
+            <a href="index.html" class="btn-back-step" style="text-align:center;">← Return to Shop</a>
+          </div>
+        `;
+      }
+
+      function renderFailed(message) {
+        card.innerHTML = `
+          <div class="return-icon failed">✕</div>
+          <h1 class="return-title">Payment Not Completed</h1>
+          <p class="return-sub">${message || 'We could not confirm your payment. If any amount was debited, please contact us with your Order ID.'}</p>
+          <div class="return-actions">
+            <a href="index.html" class="btn-return-home">← Return to CB TRENDZ</a>
+            <a href="https://wa.me/918778522690?text=${encodeURIComponent('Hi CB TRENDZ, I need help with Order ID: ' + orderId)}" target="_blank" rel="noopener noreferrer" class="btn-success-wa">
+              💬 Contact Support on WhatsApp
+            </a>
+          </div>
+        `;
+      }
+
+      let pollTries = 0;
+      async function verifyOrder() {
+        if (!orderId) {
+          renderFailed('Missing Order ID in the return URL.');
+          return;
+        }
+        try {
+          const res = await fetch(`${API_BASE}/api/verify-payment?order_id=${encodeURIComponent(orderId)}`);
+          const data = await res.json();
+          if (data.success && data.status === 'PAID') {
+            renderPaid(data);
+          } else if (data.status === 'PENDING') {
+            renderPending(data);
+            if (pollTries < 20) {
+              pollTries++;
+              setTimeout(verifyOrder, 3000);
+            }
+          } else {
+            renderFailed(data.message);
+          }
+        } catch (err) {
+          renderFailed('Unable to connect to the payment verification server.');
+        }
+      }
+
+      verifyOrder();
+    })();
+  </script>
+</body>
+</html>

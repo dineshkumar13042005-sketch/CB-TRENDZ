@@ -2005,10 +2005,14 @@ const PAYMENT_FRONTEND_CONFIG = {
   defaultScannerImage: 'images/scanner.jpeg'
 };
 
-// Automatic API origin resolution (Works on localhost:5000, 127.0.0.1:5500, or file://)
-const API_BASE = (typeof window !== 'undefined' && window.location && (window.location.protocol === 'http:' || window.location.protocol === 'https:') && window.location.port === '5000')
-  ? ''
-  : 'http://localhost:5000';
+// Automatic API origin resolution (Uses relative /api/* on localhost:5000 or deployed Vercel/HTTPS domains; falls back to localhost:5000 on file:// or Live Server)
+const API_BASE = (typeof window !== 'undefined' && window.location && (
+  window.location.protocol === 'file:' ||
+  ((window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') &&
+   window.location.port && window.location.port !== '5000')
+))
+  ? 'http://localhost:5000'
+  : '';
 
 let currentCheckoutItems = [];
 let currentCustomer = null;
@@ -2189,9 +2193,9 @@ async function goToPaymentStep() {
   const modalCard = document.querySelector('.checkout-modal-card');
   if (modalCard) modalCard.scrollTop = 0;
 
-  // Request genuine order from Cashfree backend server
+  // Request genuine order from Cashfree backend server (/api/create-order)
   try {
-    const res = await fetch(`${API_BASE}/api/cashfree/create-order`, {
+    const res = await fetch(`${API_BASE}/api/create-order`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -2204,11 +2208,21 @@ async function goToPaymentStep() {
     if (!data.success) {
       showToast(data.message || 'Error generating order on server.');
       if (signalTitle) signalTitle.textContent = '⚠️ Payment Setup Notice';
-      if (signalDesc) signalDesc.textContent = data.message || 'Please check payment server on port 5000.';
+      if (signalDesc) signalDesc.textContent = data.message || 'Please check payment server configuration.';
       return;
     }
 
     currentCashfreeOrder = data;
+
+    try {
+      localStorage.setItem('cbtrendz_pending_order', JSON.stringify({
+        orderId: data.orderId,
+        amount: data.amount,
+        items: currentCheckoutItems,
+        customer: currentCustomer,
+        createdAt: new Date().toISOString()
+      }));
+    } catch (e) {}
 
     const phonepeAmountEl = document.getElementById('phonepe-amount-display');
     if (phonepeAmountEl) phonepeAmountEl.textContent = formatINR(data.amount);
@@ -2273,7 +2287,7 @@ async function checkPaymentStatusOnce(orderId, isManualClick = false) {
   if (!orderId || isOrderConfirmed) return;
 
   try {
-    const res = await fetch(`${API_BASE}/api/cashfree/order-status/${encodeURIComponent(orderId)}`);
+    const res = await fetch(`${API_BASE}/api/verify-payment?order_id=${encodeURIComponent(orderId)}`);
     if (!res.ok) {
       if (isManualClick) showToast('Could not reach payment server. Please verify network.');
       return;
@@ -2314,12 +2328,18 @@ async function checkPaymentStatusOnce(orderId, isManualClick = false) {
 }
 
 // Cashfree SDK Instance Loader
+let cashfreeSdkMode = null;
 function getCashfreeSdkInstance() {
-  if (cashfreeSdkInstance) return cashfreeSdkInstance;
+  const targetMode = (
+    (currentCashfreeOrder && currentCashfreeOrder.cashfreeEnv) ||
+    (cashfreeGatewayConfig && cashfreeGatewayConfig.env)
+  ) === 'production' ? 'production' : 'sandbox';
+
+  if (cashfreeSdkInstance && cashfreeSdkMode === targetMode) return cashfreeSdkInstance;
   if (typeof window.Cashfree !== 'undefined') {
-    const mode = (cashfreeGatewayConfig && cashfreeGatewayConfig.env === 'production') ? 'production' : 'sandbox';
     try {
-      cashfreeSdkInstance = window.Cashfree({ mode });
+      cashfreeSdkInstance = window.Cashfree({ mode: targetMode });
+      cashfreeSdkMode = targetMode;
       return cashfreeSdkInstance;
     } catch (e) {
       console.warn('Cashfree constructor error:', e.message);
@@ -2409,12 +2429,16 @@ function openCashfreeCheckoutModal(customSessionId) {
         paymentSessionId: sessionId,
         redirectTarget: '_modal'
       }).then((result) => {
-        if (result.paymentDetails) {
+        if (result && result.error) {
+          console.warn('Cashfree checkout notice:', result.error);
+          showToast(result.error.message || 'Payment window closed.');
+        }
+        if (result && result.paymentDetails) {
           checkPaymentStatusOnce(order.orderId, true);
         }
       });
     } else {
-      showToast('To pay with Card / NetBanking via Cashfree, configure live CASHFREE_APP_ID in server/.env, or pay instantly using PhonePe / Google Pay UPI above!');
+      showToast('Configure live CASHFREE_APP_ID and CASHFREE_SECRET_KEY in .env, or pay via PhonePe / Google Pay UPI above.');
     }
   } catch (err) {
     console.error('Error opening Cashfree checkout:', err);
@@ -2468,7 +2492,7 @@ async function checkReturnedOrder() {
 
   showToast('Verifying payment with Cashfree...');
   try {
-    const res = await fetch(`${API_BASE}/api/cashfree/order-status/${encodeURIComponent(orderId)}`);
+    const res = await fetch(`${API_BASE}/api/verify-payment?order_id=${encodeURIComponent(orderId)}`);
     if (res.ok) {
       const data = await res.json();
       if (data.success && data.status === 'PAID') {
@@ -2748,6 +2772,9 @@ function executeOrderConfirmation(paymentResult) {
   cart = [];
   saveStorage();
   updateCartUI();
+  try {
+    localStorage.removeItem('cbtrendz_pending_order');
+  } catch (e) {}
   currentCheckoutItems = [];
   currentCustomer = null;
   currentCashfreeOrder = null;
