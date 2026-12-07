@@ -13,7 +13,7 @@ const SERVER_CATALOG = {
   6: { id: 6, name: 'Linen silk Saree', price: 799, image: 'images/image.png_1dbc01cd_2K.jpg' },
   7: { id: 7, name: 'Shimmer linen Saree', price: 799, image: 'images/IMG_6544_enhanced_straight.jpg' },
   8: { id: 8, name: 'Cotton Saree', price: 499, image: 'images/image.png_f03ac051_2K.jpg' },
-  9: { id: 9, name: 'Cotton Saree', price: 599, image: 'images/IMG_6555_enhanced_straight.jpg' },
+  9: { id: 9, name: 'Cotton Saree', price: 1, image: 'images/IMG_6555_enhanced_straight.jpg' },
   10: { id: 10, name: 'Net designer saree', price: 2149, image: 'images/IMG_6519_enhanced_straight.jpg' },
   11: { id: 11, name: 'Designer chiffon saree', price: 1249, image: 'images/IMG_6559_enhanced_straight.jpg' },
   12: { id: 12, name: 'Celebrity inspired cotton saree', price: 1059, image: 'images/IMG_6570_enhanced_straight.jpg' },
