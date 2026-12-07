@@ -1885,19 +1885,12 @@ function initEvents() {
     });
   }
 
-  // 12. Checkout Modal (2-Step: User Details -> Real Cashfree Payment)
+  // 12. Checkout Modal (Delivery Details -> Direct Cashfree Payment Page)
   const btnOpenCheckout = document.getElementById('btn-open-checkout');
   const btnCloseCheckout = document.getElementById('checkout-modal-close');
   const btnGotoStep2 = document.getElementById('btn-goto-step-2');
-  const btnEditDetails = document.getElementById('btn-edit-details');
-  const btnBackToStep1 = document.getElementById('btn-back-to-step1');
   const checkoutDetailsForm = document.getElementById('checkout-details-form');
-  const btnOpenCashfreeCheckout = document.getElementById('btn-open-cashfree-checkout');
-  const btnSimulateCashfree = document.getElementById('btn-simulate-cashfree');
-  const btnManualCheckStatus = document.getElementById('btn-manual-check-status');
   const successModalClose = document.getElementById('success-modal-close');
-  const recapAddressEl = document.getElementById('recap-address');
-  const btnCopyAddress = document.getElementById('btn-copy-address');
 
   if (btnOpenCheckout) btnOpenCheckout.addEventListener('click', () => openCheckoutModal());
   if (btnCloseCheckout) btnCloseCheckout.addEventListener('click', closeCheckoutModal);
@@ -1917,31 +1910,7 @@ function initEvents() {
       goToPaymentStep();
     });
   }
-  if (btnEditDetails) btnEditDetails.addEventListener('click', backToDetailsStep);
-  if (btnBackToStep1) btnBackToStep1.addEventListener('click', backToDetailsStep);
-
-  // PhonePe, Google Pay, and Cashfree Real Payment Option Buttons
-  const btnPayPhonepe = document.getElementById('btn-pay-phonepe');
-  const btnPayGpay = document.getElementById('btn-pay-gpay');
-  const btnConfirmPaidOrder = document.getElementById('btn-confirm-paid-order');
-
-  if (btnPayPhonepe) btnPayPhonepe.addEventListener('click', payWithPhonePe);
-  if (btnPayGpay) btnPayGpay.addEventListener('click', payWithGooglePay);
-  if (btnOpenCashfreeCheckout) btnOpenCashfreeCheckout.addEventListener('click', () => openCashfreeCheckoutModal());
-  if (btnConfirmPaidOrder) btnConfirmPaidOrder.addEventListener('click', confirmPaidOrder);
-  if (btnManualCheckStatus) {
-    btnManualCheckStatus.addEventListener('click', () => {
-      const activeOrder = currentCashfreeOrder;
-      if (activeOrder && activeOrder.orderId) {
-        checkPaymentStatusOnce(activeOrder.orderId, true);
-      } else {
-        showToast('Initializing payment, please wait...');
-      }
-    });
-  }
   if (successModalClose) successModalClose.addEventListener('click', closeOrderSuccessModal);
-  if (recapAddressEl) recapAddressEl.addEventListener('click', copyDeliveryAddress);
-  if (btnCopyAddress) btnCopyAddress.addEventListener('click', copyDeliveryAddress);
 
   // Direct Buy Now click delegation on cards
   document.addEventListener('click', (e) => {
@@ -2040,30 +2009,10 @@ async function fetchGatewayConfig() {
   }
 }
 
-// Reset checkout modal to Step 1 (Delivery Details)
+// Reset checkout modal to Delivery Details
 function resetCheckoutSteps() {
   const step1 = document.getElementById('step-view-details');
-  const step2 = document.getElementById('step-view-payment');
-  const tab1 = document.getElementById('step-tab-1');
-  const tab2 = document.getElementById('step-tab-2');
-  const badgeText = document.getElementById('modal-step-title-badge');
-  const headingText = document.getElementById('modal-heading-text');
-  const simBtn = document.getElementById('btn-simulate-cashfree');
-
   if (step1) step1.style.display = 'block';
-  if (step2) step2.style.display = 'none';
-  if (simBtn) simBtn.style.display = 'none';
-
-  if (tab1) {
-    tab1.classList.add('active');
-    tab1.classList.remove('completed');
-  }
-  if (tab2) {
-    tab2.classList.remove('active', 'completed');
-  }
-
-  if (badgeText) badgeText.textContent = 'Step 1 of 2';
-  if (headingText) headingText.textContent = 'Enter Delivery Details';
 
   const btnGotoStep2 = document.getElementById('btn-goto-step-2');
   const btnGotoText = document.getElementById('btn-goto-step-2-text');
@@ -2149,15 +2098,6 @@ async function goToPaymentStep() {
     pincode: pinDigits
   };
 
-  // Populate delivery recap banner in Step 2 (used only as fallback if Cashfree keys aren't configured)
-  const recapName = document.getElementById('recap-name');
-  const recapPhone = document.getElementById('recap-phone');
-  const recapAddress = document.getElementById('recap-address');
-
-  if (recapName) recapName.textContent = currentCustomer.name;
-  if (recapPhone) recapPhone.textContent = currentCustomer.phone;
-  if (recapAddress) recapAddress.textContent = `${currentCustomer.address}, ${currentCustomer.city} - ${currentCustomer.pincode}`;
-
   const btnGotoStep2 = document.getElementById('btn-goto-step-2');
   const btnGotoText = document.getElementById('btn-goto-step-2-text');
   if (btnGotoStep2) btnGotoStep2.disabled = true;
@@ -2170,7 +2110,7 @@ async function goToPaymentStep() {
 
   isOrderConfirmed = false;
 
-  // Create verified Cashfree order on backend, then redirect directly to Cashfree Payment Page
+  // Create verified Cashfree order on backend, then redirect directly to Cashfree Payment Server
   try {
     const res = await fetch(`${API_BASE}/api/create-order`, {
       method: 'POST',
@@ -2188,6 +2128,18 @@ async function goToPaymentStep() {
       return;
     }
 
+    if (data.isSandboxMock || !data.paymentSessionId || String(data.paymentSessionId).startsWith('session_sandbox_demo_')) {
+      resetProceedBtn();
+      showToast('Cashfree API keys are not configured on the server. Add CASHFREE_APP_ID and CASHFREE_SECRET_KEY in environment variables.');
+      return;
+    }
+
+    if (typeof window.Cashfree === 'undefined') {
+      resetProceedBtn();
+      showToast('Cashfree Checkout SDK failed to load. Please refresh and try again.');
+      return;
+    }
+
     currentCashfreeOrder = data;
 
     try {
@@ -2200,84 +2152,30 @@ async function goToPaymentStep() {
       }));
     } catch (e) { }
 
-    // Automatically redirect directly to the full Cashfree Payment Page
-    if (data.paymentSessionId && !data.isSandboxMock && typeof window.Cashfree !== 'undefined') {
-      const cf = getCashfreeSdkInstance();
-      if (cf) {
-        if (btnGotoText) btnGotoText.textContent = 'Redirecting to Cashfree...';
-        showToast('Redirecting to Cashfree Payment Page...');
+    const cf = getCashfreeSdkInstance();
+    if (!cf) {
+      resetProceedBtn();
+      showToast('Could not initialize Cashfree SDK. Please refresh and try again.');
+      return;
+    }
 
-        cf.checkout({
-          paymentSessionId: data.paymentSessionId,
-          redirectTarget: '_self'
-        }).then((result) => {
-          resetProceedBtn();
-          if (result && result.error) {
-            console.warn('Cashfree checkout notice:', result.error);
-            showToast(result.error.message || 'Cashfree checkout could not be opened.');
-          }
-        }).catch((cfErr) => {
-          resetProceedBtn();
-          console.error('Cashfree checkout error:', cfErr);
-          showToast('Error opening Cashfree page: ' + (cfErr.message || 'Please retry.'));
-        });
-        return;
+    if (btnGotoText) btnGotoText.textContent = 'Redirecting to Cashfree...';
+    showToast('Redirecting to Cashfree Payment Server...');
+
+    cf.checkout({
+      paymentSessionId: data.paymentSessionId,
+      redirectTarget: '_self'
+    }).then((result) => {
+      resetProceedBtn();
+      if (result && result.error) {
+        console.warn('Cashfree checkout notice:', result.error);
+        showToast(result.error.message || 'Cashfree checkout could not be opened.');
       }
-    }
-
-    // Fallback to Step 2 UPI/QR UI when running without live Cashfree keys
-    resetProceedBtn();
-    const step1 = document.getElementById('step-view-details');
-    const step2 = document.getElementById('step-view-payment');
-    const tab1 = document.getElementById('step-tab-1');
-    const tab2 = document.getElementById('step-tab-2');
-    const badgeText = document.getElementById('modal-step-title-badge');
-    const headingText = document.getElementById('modal-heading-text');
-    const signalCard = document.getElementById('payment-signal-card');
-    const signalTitle = document.getElementById('signal-status-title');
-    const signalDesc = document.getElementById('signal-status-desc');
-    const signalCore = document.getElementById('signal-radar-core');
-    const scannerImg = document.getElementById('phonepe-scanner-img');
-    const amountTag = document.getElementById('scanner-amount-tag');
-
-    if (step1) step1.style.display = 'none';
-    if (step2) step2.style.display = 'block';
-    if (tab1) {
-      tab1.classList.remove('active');
-      tab1.classList.add('completed');
-    }
-    if (tab2) tab2.classList.add('active');
-    if (badgeText) badgeText.textContent = 'Step 2 of 2';
-    if (headingText) headingText.textContent = 'Cashfree & UPI Payment';
-
-    const modalCard = document.querySelector('.checkout-modal-card');
-    if (modalCard) modalCard.scrollTop = 0;
-
-    if (signalCard) signalCard.classList.remove('signal-detected');
-    if (signalCore) signalCore.textContent = '⏳';
-
-    const phonepeAmountEl = document.getElementById('phonepe-amount-display');
-    if (phonepeAmountEl) phonepeAmountEl.textContent = formatINR(data.amount);
-
-    if (data.qrImageUrl && scannerImg) {
-      scannerImg.src = data.qrImageUrl;
-    } else if (typeof window.QRious !== 'undefined' && scannerImg) {
-      const upiUri = `upi://pay?pa=8778522690@upi&pn=CB%20TRENDZ&am=${data.amount}&cu=INR&tn=CB%20Trendz%20Order%20${data.orderId}`;
-      try {
-        const qr = new window.QRious({ value: upiUri, size: 280 });
-        scannerImg.src = qr.toDataURL();
-      } catch (e) { }
-    }
-
-    if (amountTag) amountTag.textContent = `Exact Amount: ${formatINR(data.amount)} (Auto-Generated UPI QR)`;
-    const liveBadge = document.getElementById('scanner-live-badge');
-    if (liveBadge) liveBadge.textContent = '📱 PhonePe • Google Pay • Paytm • BHIM';
-
-    if (signalTitle) signalTitle.textContent = 'Listening for Real Payment...';
-    if (signalDesc) signalDesc.textContent = 'Tap PhonePe or Google Pay above on mobile, or scan the QR code with any UPI app.';
-
-    startPaymentStatusPolling(data.orderId);
-
+    }).catch((cfErr) => {
+      resetProceedBtn();
+      console.error('Cashfree checkout error:', cfErr);
+      showToast('Error opening Cashfree page: ' + (cfErr.message || 'Please retry.'));
+    });
   } catch (err) {
     resetProceedBtn();
     console.error('Error contacting backend server:', err);

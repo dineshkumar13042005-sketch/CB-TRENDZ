@@ -136,8 +136,11 @@ module.exports = async function handler(req, res) {
     let isSandboxMock = false;
 
     if (!cf.isConfigured) {
-      paymentSessionId = `session_sandbox_demo_${Date.now()}`;
-      isSandboxMock = true;
+      return res.status(503).json({
+        success: false,
+        message: 'Cashfree API credentials (CASHFREE_APP_ID / CASHFREE_SECRET_KEY) are not configured on the server.',
+        code: 'CASHFREE_NOT_CONFIGURED'
+      });
     } else {
       const returnOrigin = (process.env.PUBLIC_SITE_URL || '').trim().replace(/\/+$/, '');
       const effectiveReturnUrl = returnOrigin.startsWith('https://')
