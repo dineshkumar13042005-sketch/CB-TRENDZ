@@ -2200,29 +2200,21 @@ async function goToPaymentStep() {
       }));
     } catch (e) { }
 
-    // Automatically open Cashfree Payment Page when Cashfree session is ready
+    // Automatically redirect directly to the full Cashfree Payment Page
     if (data.paymentSessionId && !data.isSandboxMock && typeof window.Cashfree !== 'undefined') {
       const cf = getCashfreeSdkInstance();
       if (cf) {
-        const useModalForLocalHttp = (window.location.protocol !== 'https:' && data.cashfreeEnv === 'production');
-        if (btnGotoText) btnGotoText.textContent = 'Opening Cashfree...';
-        showToast(useModalForLocalHttp ? 'Opening Cashfree Payment Gateway...' : 'Redirecting to Cashfree Payment Page...');
-
-        if (useModalForLocalHttp) {
-          startPaymentStatusPolling(data.orderId);
-        }
+        if (btnGotoText) btnGotoText.textContent = 'Redirecting to Cashfree...';
+        showToast('Redirecting to Cashfree Payment Page...');
 
         cf.checkout({
           paymentSessionId: data.paymentSessionId,
-          redirectTarget: useModalForLocalHttp ? '_modal' : '_self'
+          redirectTarget: '_self'
         }).then((result) => {
           resetProceedBtn();
           if (result && result.error) {
             console.warn('Cashfree checkout notice:', result.error);
-            showToast(result.error.message || 'Cashfree checkout was closed.');
-          }
-          if (result && result.paymentDetails) {
-            checkPaymentStatusOnce(data.orderId, true);
+            showToast(result.error.message || 'Cashfree checkout could not be opened.');
           }
         }).catch((cfErr) => {
           resetProceedBtn();
@@ -2464,17 +2456,14 @@ function openCashfreeCheckoutModal(customSessionId) {
   try {
     const cf = getCashfreeSdkInstance();
     if (cf && sessionId && !sessionId.startsWith('session_sandbox_demo_')) {
-      showToast('Opening Cashfree Payment Gateway...');
+      showToast('Redirecting to Cashfree Payment Page...');
       cf.checkout({
         paymentSessionId: sessionId,
-        redirectTarget: '_modal'
+        redirectTarget: '_self'
       }).then((result) => {
         if (result && result.error) {
           console.warn('Cashfree checkout notice:', result.error);
-          showToast(result.error.message || 'Payment window closed.');
-        }
-        if (result && result.paymentDetails) {
-          checkPaymentStatusOnce(order.orderId, true);
+          showToast(result.error.message || 'Cashfree checkout could not be opened.');
         }
       });
     } else {
