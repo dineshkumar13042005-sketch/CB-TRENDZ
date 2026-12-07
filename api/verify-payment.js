@@ -5,6 +5,9 @@
  */
 'use strict';
 
+const path = require('path');
+require('dotenv').config({ path: path.join(__dirname, '..', '.env') });
+
 function isPlaceholderKey(key) {
   if (!key) return true;
   const lower = String(key).toLowerCase();

@@ -4,6 +4,9 @@
  */
 'use strict';
 
+const path = require('path');
+require('dotenv').config({ path: path.join(__dirname, '..', '.env') });
+
 const SERVER_CATALOG = {
   1: { id: 1, name: 'Kanchi cotton Saree', price: 1350, image: 'images/IMG_6513.jpg' },
   2: { id: 2, name: 'Semi silk Saree', price: 850, image: 'images/Teal and Gold Banarasi Saree Fold.png' },
