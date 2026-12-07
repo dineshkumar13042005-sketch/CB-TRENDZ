@@ -289,7 +289,7 @@ const PRODUCTS = [
   {
     id: 9,
     name: 'Cotton Saree',
-    price: 599,
+    price: 1,
     category: 'cotton',
     image: 'images/IMG_6555_enhanced_straight.jpg',
     images: [
@@ -1919,7 +1919,7 @@ function initEvents() {
   }
   if (btnEditDetails) btnEditDetails.addEventListener('click', backToDetailsStep);
   if (btnBackToStep1) btnBackToStep1.addEventListener('click', backToDetailsStep);
-  
+
   // PhonePe, Google Pay, and Cashfree Real Payment Option Buttons
   const btnPayPhonepe = document.getElementById('btn-pay-phonepe');
   const btnPayGpay = document.getElementById('btn-pay-gpay');
@@ -1971,7 +1971,7 @@ function initEvents() {
   try {
     document.documentElement.classList.remove('mobile-preview-active');
     localStorage.removeItem('cbtrendz_view_mode');
-  } catch (e) {}
+  } catch (e) { }
 }
 
 /* ============================================================
@@ -2009,7 +2009,7 @@ const PAYMENT_FRONTEND_CONFIG = {
 const API_BASE = (typeof window !== 'undefined' && window.location && (
   window.location.protocol === 'file:' ||
   ((window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') &&
-   window.location.port && window.location.port !== '5000')
+    window.location.port && window.location.port !== '5000')
 ))
   ? 'http://localhost:5000'
   : '';
@@ -2198,7 +2198,7 @@ async function goToPaymentStep() {
         customer: currentCustomer,
         createdAt: new Date().toISOString()
       }));
-    } catch (e) {}
+    } catch (e) { }
 
     // Automatically open Cashfree Payment Page when Cashfree session is ready
     if (data.paymentSessionId && !data.isSandboxMock && typeof window.Cashfree !== 'undefined') {
@@ -2274,7 +2274,7 @@ async function goToPaymentStep() {
       try {
         const qr = new window.QRious({ value: upiUri, size: 280 });
         scannerImg.src = qr.toDataURL();
-      } catch (e) {}
+      } catch (e) { }
     }
 
     if (amountTag) amountTag.textContent = `Exact Amount: ${formatINR(data.amount)} (Auto-Generated UPI QR)`;
@@ -2540,7 +2540,7 @@ async function checkReturnedOrder() {
         executeOrderConfirmation(data);
         try {
           window.history.replaceState({}, document.title, window.location.pathname);
-        } catch (e) {}
+        } catch (e) { }
       } else if (data.status === 'PENDING') {
         showToast('⏳ Cashfree payment is processing. Checking status...');
         startPaymentStatusPolling(orderId);
@@ -2607,7 +2607,7 @@ function openCheckoutModalWithItems(items) {
   // Always start with clean, blank input fields so customer can fill her own details
   try {
     localStorage.removeItem('cbtrendz_customer_info');
-  } catch (e) {}
+  } catch (e) { }
 
   const form = document.getElementById('checkout-details-form');
   if (form) form.reset();
@@ -2814,7 +2814,7 @@ function executeOrderConfirmation(paymentResult) {
   updateCartUI();
   try {
     localStorage.removeItem('cbtrendz_pending_order');
-  } catch (e) {}
+  } catch (e) { }
   currentCheckoutItems = [];
   currentCustomer = null;
   currentCashfreeOrder = null;

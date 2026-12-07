@@ -79,7 +79,7 @@ function saveOrder(order) {
 function findOrder(identifier) {
   if (!identifier) return null;
   const orders = getStoredOrders();
-  return orders.find(o => 
+  return orders.find(o =>
     o.orderId === identifier ||
     o.cfOrderId === identifier ||
     o.paymentSessionId === identifier ||
@@ -154,7 +154,7 @@ const SERVER_CATALOG = {
   9: {
     id: 9,
     name: 'Cotton Saree',
-    price: 599,
+    price: 1,
     category: 'cotton',
     image: 'images/IMG_6555_enhanced_straight.jpg',
     images: [
@@ -511,8 +511,8 @@ app.post('/api/cashfree/create-order', async (req, res) => {
         const effectiveReturnUrl = returnOrigin.startsWith('https://')
           ? `${returnOrigin}/payment-return.html?order_id={order_id}`
           : (requestOrigin.startsWith('https://') || cf.env !== 'PRODUCTION'
-              ? `${requestOrigin}/payment-return.html?order_id={order_id}`
-              : null);
+            ? `${requestOrigin}/payment-return.html?order_id={order_id}`
+            : null);
 
         const payload = {
           order_id: orderId,
@@ -571,14 +571,14 @@ app.post('/api/cashfree/create-order', async (req, res) => {
     let qrcodeLib;
     try {
       qrcodeLib = require('qrcode');
-    } catch (e) {}
+    } catch (e) { }
 
     const upiUri = `upi://pay?pa=8778522690@upi&pn=${encodeURIComponent('CB TRENDZ')}&am=${totalInINR}&cu=INR&tn=${encodeURIComponent(`Saree Order ${orderId}`)}`;
     let qrImageUrl = null;
     if (qrcodeLib) {
       try {
         qrImageUrl = await qrcodeLib.toDataURL(upiUri, { width: 320, margin: 1 });
-      } catch (e) {}
+      } catch (e) { }
     }
 
     const newOrder = {
@@ -947,8 +947,8 @@ app.post('/api/create-qr', async (req, res) => {
         const effectiveReturnUrl = returnOrigin.startsWith('https://')
           ? `${returnOrigin}/payment-return.html?order_id={order_id}`
           : (requestOrigin.startsWith('https://') || cf.env !== 'PRODUCTION'
-              ? `${requestOrigin}/payment-return.html?order_id={order_id}`
-              : null);
+            ? `${requestOrigin}/payment-return.html?order_id={order_id}`
+            : null);
 
         const qrOrderPayload = {
           order_id: orderId,
