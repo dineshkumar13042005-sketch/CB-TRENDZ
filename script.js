@@ -2200,20 +2200,26 @@ async function goToPaymentStep() {
       }));
     } catch (e) {}
 
-    // Automatically open Cashfree Hosted Payment Page when Cashfree session is ready
+    // Automatically open Cashfree Payment Page when Cashfree session is ready
     if (data.paymentSessionId && !data.isSandboxMock && typeof window.Cashfree !== 'undefined') {
       const cf = getCashfreeSdkInstance();
       if (cf) {
-        if (btnGotoText) btnGotoText.textContent = 'Redirecting to Cashfree...';
-        showToast('Redirecting to Cashfree Payment Page...');
+        const useModalForLocalHttp = (window.location.protocol !== 'https:' && data.cashfreeEnv === 'production');
+        if (btnGotoText) btnGotoText.textContent = 'Opening Cashfree...';
+        showToast(useModalForLocalHttp ? 'Opening Cashfree Payment Gateway...' : 'Redirecting to Cashfree Payment Page...');
+
+        if (useModalForLocalHttp) {
+          startPaymentStatusPolling(data.orderId);
+        }
+
         cf.checkout({
           paymentSessionId: data.paymentSessionId,
-          redirectTarget: '_self'
+          redirectTarget: useModalForLocalHttp ? '_modal' : '_self'
         }).then((result) => {
           resetProceedBtn();
           if (result && result.error) {
             console.warn('Cashfree checkout notice:', result.error);
-            showToast(result.error.message || 'Cashfree checkout could not be completed.');
+            showToast(result.error.message || 'Cashfree checkout was closed.');
           }
           if (result && result.paymentDetails) {
             checkPaymentStatusOnce(data.orderId, true);
@@ -2283,7 +2289,10 @@ async function goToPaymentStep() {
   } catch (err) {
     resetProceedBtn();
     console.error('Error contacting backend server:', err);
-    showToast('Could not connect to payment server. Please check your connection.');
+    const isLocal = (window.location.protocol === 'file:' || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
+    showToast(isLocal
+      ? 'Payment server is offline. Please run "node server/server.js" and open http://localhost:5000.'
+      : 'Could not reach payment server (/api/create-order). Ensure backend/serverless functions are deployed.');
   }
 }
 

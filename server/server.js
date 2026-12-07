@@ -506,6 +506,14 @@ app.post('/api/cashfree/create-order', async (req, res) => {
 
     if (cf.isConfigured) {
       try {
+        const returnOrigin = (process.env.PUBLIC_SITE_URL || '').trim().replace(/\/+$/, '');
+        const requestOrigin = `${req.protocol}://${req.get('host')}`;
+        const effectiveReturnUrl = returnOrigin.startsWith('https://')
+          ? `${returnOrigin}/payment-return.html?order_id={order_id}`
+          : (requestOrigin.startsWith('https://') || cf.env !== 'PRODUCTION'
+              ? `${requestOrigin}/payment-return.html?order_id={order_id}`
+              : null);
+
         const payload = {
           order_id: orderId,
           order_amount: totalInINR,
@@ -516,11 +524,12 @@ app.post('/api/cashfree/create-order', async (req, res) => {
             customer_phone: cleanPhone,
             customer_email: customerEmail
           },
-          order_meta: {
-            return_url: `${req.protocol}://${req.get('host')}/payment-return.html?order_id={order_id}`
-          },
           order_note: `CB TRENDZ Saree Order: ${orderId}`
         };
+
+        if (effectiveReturnUrl) {
+          payload.order_meta = { return_url: effectiveReturnUrl };
+        }
 
         const cfRes = await fetch(`${cf.baseUrl}/orders`, {
           method: 'POST',
@@ -933,6 +942,29 @@ app.post('/api/create-qr', async (req, res) => {
 
     if (cf.isConfigured) {
       try {
+        const returnOrigin = (process.env.PUBLIC_SITE_URL || '').trim().replace(/\/+$/, '');
+        const requestOrigin = `${req.protocol}://${req.get('host')}`;
+        const effectiveReturnUrl = returnOrigin.startsWith('https://')
+          ? `${returnOrigin}/payment-return.html?order_id={order_id}`
+          : (requestOrigin.startsWith('https://') || cf.env !== 'PRODUCTION'
+              ? `${requestOrigin}/payment-return.html?order_id={order_id}`
+              : null);
+
+        const qrOrderPayload = {
+          order_id: orderId,
+          order_amount: totalInINR,
+          order_currency: 'INR',
+          customer_details: {
+            customer_id: `cust_${cleanPhone || Date.now()}`,
+            customer_name: customer.name,
+            customer_phone: cleanPhone,
+            customer_email: customer.email || `${cleanPhone}@cbtrendz.com`
+          }
+        };
+        if (effectiveReturnUrl) {
+          qrOrderPayload.order_meta = { return_url: effectiveReturnUrl };
+        }
+
         const cfRes = await fetch(`${cf.baseUrl}/orders`, {
           method: 'POST',
           headers: {
@@ -941,20 +973,7 @@ app.post('/api/create-qr', async (req, res) => {
             'x-client-secret': cf.secretKey,
             'x-api-version': cf.apiVersion
           },
-          body: JSON.stringify({
-            order_id: orderId,
-            order_amount: totalInINR,
-            order_currency: 'INR',
-            customer_details: {
-              customer_id: `cust_${cleanPhone || Date.now()}`,
-              customer_name: customer.name,
-              customer_phone: cleanPhone,
-              customer_email: customer.email || `${cleanPhone}@cbtrendz.com`
-            },
-            order_meta: {
-              return_url: `${req.protocol}://${req.get('host')}/payment-return.html?order_id={order_id}`
-            }
-          })
+          body: JSON.stringify(qrOrderPayload)
         });
         const cfData = await cfRes.json();
         if (cfRes.ok && cfData.payment_session_id) {

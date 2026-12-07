@@ -139,6 +139,13 @@ module.exports = async function handler(req, res) {
       paymentSessionId = `session_sandbox_demo_${Date.now()}`;
       isSandboxMock = true;
     } else {
+      const returnOrigin = (process.env.PUBLIC_SITE_URL || '').trim().replace(/\/+$/, '');
+      const effectiveReturnUrl = returnOrigin.startsWith('https://')
+        ? `${returnOrigin}/payment-return.html?order_id={order_id}`
+        : (origin.startsWith('https://') || cf.env !== 'PRODUCTION'
+            ? `${origin}/payment-return.html?order_id={order_id}`
+            : null);
+
       const payload = {
         order_id: orderId,
         order_amount: totalInINR,
@@ -149,11 +156,12 @@ module.exports = async function handler(req, res) {
           customer_phone: cleanPhone,
           customer_email: customerEmail
         },
-        order_meta: {
-          return_url: `${origin}/payment-return.html?order_id={order_id}`
-        },
         order_note: `CB TRENDZ Saree Order: ${orderId}`
       };
+
+      if (effectiveReturnUrl) {
+        payload.order_meta = { return_url: effectiveReturnUrl };
+      }
 
       const cfRes = await fetch(`${cf.baseUrl}/orders`, {
         method: 'POST',
