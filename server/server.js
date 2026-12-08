@@ -514,6 +514,13 @@ app.post('/api/cashfree/create-order', async (req, res) => {
             ? `${requestOrigin}/payment-return.html?order_id={order_id}`
             : null);
 
+        const itemsSummary = verifiedItems
+          .map(it => `${it.name} (x${it.quantity} - Rs.${it.itemTotal})`)
+          .join(', ')
+          .slice(0, 250);
+        const firstPhoto = String((verifiedItems[0] && verifiedItems[0].image) || '').slice(0, 250);
+        const deliveryAddr = [cust.address, cust.city, cust.pincode].filter(Boolean).join(', ').slice(0, 250);
+
         const payload = {
           order_id: orderId,
           order_amount: totalInINR,
@@ -523,6 +530,13 @@ app.post('/api/cashfree/create-order', async (req, res) => {
             customer_name: customerName,
             customer_phone: cleanPhone,
             customer_email: customerEmail
+          },
+          order_tags: {
+            items_summary: itemsSummary || 'CB Trendz Saree',
+            photo_path: firstPhoto || 'images/IMG_6555_enhanced_straight.jpg',
+            cust_name: customerName.slice(0, 250),
+            cust_phone: cleanPhone,
+            cust_address: deliveryAddr || 'N/A'
           },
           order_note: `CB TRENDZ Saree Order: ${orderId}`
         };
@@ -723,7 +737,9 @@ app.get('/api/cashfree/order-status/:orderId', async (req, res) => {
               amount: order.amount,
               paidAt: order.paidAt,
               transactionRef: order.bankTxnId,
-              order
+              order,
+              order_tags: orderData.order_tags || null,
+              customer_details: orderData.customer_details || null
             });
           } else if (orderData.order_status === 'EXPIRED' || orderData.order_status === 'TERMINATED') {
             order.paymentStatus = 'FAILED';

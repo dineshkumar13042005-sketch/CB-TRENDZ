@@ -141,7 +141,9 @@ module.exports = async function handler(req, res) {
         amount: orderData.order_amount,
         currency: orderData.order_currency || 'INR',
         paymentMethod,
-        paidAt
+        paidAt,
+        order_tags: orderData.order_tags || null,
+        customer_details: orderData.customer_details || null
       });
     }
 

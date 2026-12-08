@@ -131,7 +131,10 @@
         if (!localPath) return '';
         if (localPath.startsWith('http://') || localPath.startsWith('https://')) return localPath;
         const clean = localPath.replace(/^\.?\//, '');
-        return 'https://raw.githubusercontent.com/dineshkumar13042005-sketch/cb-trendz/main/' + encodeURI(clean);
+        if (window.location.protocol === 'https:' && window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1') {
+          return window.location.origin + '/' + encodeURI(clean);
+        }
+        return 'https://raw.githubusercontent.com/dineshkumar13042005-sketch/CB-TRENDZ/main/' + encodeURI(clean);
       }
 
       function getPendingOrder() {
@@ -143,14 +146,39 @@
         }
       }
 
-      function buildWhatsAppUrl(data, pending) {
-        const items = (data.order && data.order.items) || (pending && pending.items) || [];
-        const cust = (data.order && data.order.customer) || (pending && pending.customer) || {};
+      function resolveOrderDetails(data, pending) {
+        const tags = data.order_tags || {};
+        const cfCust = data.customer_details || {};
+
+        let items = (data.order && data.order.items) || (pending && pending.items) || [];
+        if ((!items || items.length === 0) && tags.items_summary) {
+          items = [{
+            name: tags.items_summary,
+            quantity: 1,
+            price: data.amount || 0,
+            image: tags.photo_path || ''
+          }];
+        }
+
+        let cust = (data.order && data.order.customer) || (pending && pending.customer) || {};
+        if (!cust.name && (tags.cust_name || cfCust.customer_name)) {
+          cust = {
+            name: tags.cust_name || cfCust.customer_name || 'Customer',
+            phone: tags.cust_phone || cfCust.customer_phone || '',
+            address: tags.cust_address || ''
+          };
+        }
+
         const amount = data.amount || (pending && pending.amount) || 0;
+        return { items, cust, amount };
+      }
+
+      function buildWhatsAppUrl(data, resolved) {
+        const { items, cust, amount } = resolved;
         const txn = data.transactionRef || data.paymentId || data.orderId;
 
         const itemsText = items.map((item, idx) => {
-          const photoUrl = getPublicPhotoUrl(item.image);
+          const photoUrl = getPublicPhotoUrl(item.image || (data.order_tags && data.order_tags.photo_path));
           return [
             `👘 *Saree ${idx + 1}:* ${item.name}`,
             `   • Quantity: ${item.quantity || 1}`,
@@ -158,6 +186,8 @@
             photoUrl ? `   📸 *Saree Photo:* ${photoUrl}` : ''
           ].filter(Boolean).join('\n');
         }).join('\n\n');
+
+        const addressLine = [cust.address, cust.city, cust.pincode].filter(Boolean).join(', ');
 
         const msg = [
           `🛍️ *CONFIRMED SAREE ORDER — CB TRENDZ*`,
@@ -167,20 +197,33 @@
           `\n💰 *TOTAL AMOUNT PAID:* ₹${Number(amount).toLocaleString('en-IN')}`,
           `💳 *PAYMENT STATUS:* CONFIRMED / PAID (Cashfree)`,
           `🔢 *TRANSACTION REF:* ${txn}`,
-          cust.name ? `──────────────────────\n📍 *DELIVERY DETAILS:*\n👤 *Name:* ${cust.name}\n📞 *Phone:* ${cust.phone || ''}\n🏠 *Address:* ${cust.address || ''}${cust.city ? ', ' + cust.city : ''}${cust.pincode ? ' - ' + cust.pincode : ''}` : '',
+          cust.name ? `──────────────────────\n📍 *DELIVERY DETAILS:*\n👤 *Name:* ${cust.name}\n📞 *Phone:* ${cust.phone || ''}\n🏠 *Address:* ${addressLine}` : '',
           `──────────────────────`,
-          `✅ *Payment has been completed via Cashfree. Please confirm and dispatch my saree order.*`
+          `✅ *Payment of ₹${Number(amount).toLocaleString('en-IN')} has been completed via Cashfree. Please confirm and dispatch my saree order.*`
         ].filter(Boolean).join('\n');
 
         return 'https://wa.me/918778522690?text=' + encodeURIComponent(msg);
       }
 
+      function openWhatsAppAutomatically(waUrl) {
+        const isMobile = /Android|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+        setTimeout(() => {
+          if (isMobile) {
+            window.location.href = waUrl;
+          } else {
+            const win = window.open(waUrl, '_blank', 'noopener,noreferrer');
+            if (!win || win.closed || typeof win.closed === 'undefined') {
+              window.location.href = waUrl;
+            }
+          }
+        }, 900);
+      }
+
       function renderPaid(data) {
         const pending = getPendingOrder();
-        const items = (data.order && data.order.items) || (pending && pending.items) || [];
-        const cust = (data.order && data.order.customer) || (pending && pending.customer) || {};
-        const amount = data.amount || (pending && pending.amount) || 0;
-        const waUrl = buildWhatsAppUrl(data, pending);
+        const resolved = resolveOrderDetails(data, pending);
+        const { items, cust, amount } = resolved;
+        const waUrl = buildWhatsAppUrl(data, resolved);
 
         try {
           localStorage.removeItem('cbtrendz_cart');
@@ -190,7 +233,7 @@
         card.innerHTML = `
           <div class="return-icon paid">✓</div>
           <h1 class="return-title">Payment Verified &amp; Confirmed!</h1>
-          <p class="return-sub">Thank you${cust.name ? ', <strong>' + cust.name + '</strong>' : ''}! Your Cashfree payment of <strong>${formatINR(amount)}</strong> has been verified.</p>
+          <p class="return-sub">Thank you${cust.name ? ', <strong>' + cust.name + '</strong>' : ''}! Your Cashfree payment of <strong>${formatINR(amount)}</strong> is confirmed. Opening WhatsApp automatically with your saree details &amp; photo...</p>
 
           <div class="success-receipt-card" style="text-align:left;">
             <div class="receipt-header-row">
@@ -225,7 +268,7 @@
                 ${items.map(item => `
                   <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.86rem; margin-bottom:8px; padding-bottom:6px; border-bottom:1px dashed #EDE5DA;">
                     <div style="display:flex; align-items:center; gap:10px;">
-                      <img src="${item.image || 'images/saree1.jpg'}" alt="${item.name}" style="width:42px; height:42px; object-fit:cover; border-radius:6px;" />
+                      <img src="${item.image || (data.order_tags && data.order_tags.photo_path) || 'images/saree1.jpg'}" alt="${item.name}" style="width:42px; height:42px; object-fit:cover; border-radius:6px;" />
                       <div>
                         <strong>${item.name}</strong>
                         <div style="font-size:0.75rem; color:#7A7272;">Qty: ${item.quantity || 1}</div>
@@ -238,9 +281,13 @@
             ` : ''}
           </div>
 
+          <div class="success-wa-notice" style="margin-top:14px;">
+            📲 Redirecting to WhatsApp automatically with your saree details &amp; photo link. If it doesn't open, tap the green button below:
+          </div>
+
           <div class="return-actions">
             <a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="btn-success-wa">
-              💬 Send Order &amp; Saree Photos on WhatsApp
+              💬 Send Order &amp; Saree Photo on WhatsApp Now
             </a>
             <button type="button" class="btn-success-print" onclick="window.print()">
               🖨️ Print Invoice Receipt
@@ -250,6 +297,8 @@
             </a>
           </div>
         `;
+
+        openWhatsAppAutomatically(waUrl);
       }
 
       function renderPending(data) {

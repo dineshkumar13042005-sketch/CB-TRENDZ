@@ -2595,7 +2595,10 @@ function getPublicSareeImageUrl(localPath) {
   if (!localPath) return '';
   if (localPath.startsWith('http://') || localPath.startsWith('https://')) return localPath;
   const cleanPath = localPath.replace(/^\.?\//, '');
-  return `https://raw.githubusercontent.com/dineshkumar13042005-sketch/cb-trendz/main/${encodeURI(cleanPath)}`;
+  if (typeof window !== 'undefined' && window.location && window.location.protocol === 'https:' && window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1') {
+    return `${window.location.origin}/${encodeURI(cleanPath)}`;
+  }
+  return `https://raw.githubusercontent.com/dineshkumar13042005-sketch/CB-TRENDZ/main/${encodeURI(cleanPath)}`;
 }
 
 // Send Order to WhatsApp with Saree Photo (Direct Universal Link to Store Owner)
