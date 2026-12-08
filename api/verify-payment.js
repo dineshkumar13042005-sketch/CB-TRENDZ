@@ -8,6 +8,8 @@
 const path = require('path');
 require('dotenv').config({ path: path.join(__dirname, '..', '.env') });
 
+const { sendOrderWhatsAppNotification } = require('./_whatsapp');
+
 function isPlaceholderKey(key) {
   if (!key) return true;
   const lower = String(key).toLowerCase();
@@ -131,6 +133,23 @@ module.exports = async function handler(req, res) {
         console.warn('Unable to fetch Cashfree payments breakdown:', pErr.message);
       }
 
+      const proto = (req.headers['x-forwarded-proto'] || 'https').split(',')[0].trim();
+      const host = (req.headers['x-forwarded-host'] || req.headers.host || '').split(',')[0].trim();
+      const siteOrigin = host ? `${proto}://${host}` : undefined;
+
+      const whatsappNotification = await sendOrderWhatsAppNotification(
+        {
+          orderId: orderData.order_id,
+          amount: orderData.order_amount,
+          paymentId,
+          transactionRef: bankTxnId,
+          paymentMethod,
+          order_tags: orderData.order_tags || null,
+          customer_details: orderData.customer_details || null
+        },
+        { siteOrigin }
+      );
+
       return res.status(200).json({
         success: true,
         status: 'PAID',
@@ -143,7 +162,8 @@ module.exports = async function handler(req, res) {
         paymentMethod,
         paidAt,
         order_tags: orderData.order_tags || null,
-        customer_details: orderData.customer_details || null
+        customer_details: orderData.customer_details || null,
+        whatsappNotification
       });
     }
 

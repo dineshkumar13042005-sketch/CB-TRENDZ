@@ -206,25 +206,23 @@
         return 'https://wa.me/918778522690?text=' + encodeURIComponent(msg);
       }
 
-      function openWhatsAppAutomatically(waUrl) {
-        const isMobile = /Android|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
-        setTimeout(() => {
-          if (isMobile) {
-            window.location.href = waUrl;
-          } else {
-            const win = window.open(waUrl, '_blank', 'noopener,noreferrer');
-            if (!win || win.closed || typeof win.closed === 'undefined') {
-              window.location.href = waUrl;
-            }
-          }
-        }, 900);
-      }
-
       function renderPaid(data) {
         const pending = getPendingOrder();
         const resolved = resolveOrderDetails(data, pending);
         const { items, cust, amount } = resolved;
         const waUrl = buildWhatsAppUrl(data, resolved);
+        const waStatus = data.whatsappNotification || {};
+        const waSentAutomatically = Boolean(waStatus.sent);
+
+        const waSubMessage = waSentAutomatically
+          ? `Order confirmation &amp; saree photo have been sent automatically to our WhatsApp.`
+          : `Order confirmation is ready below.`;
+
+        const waNoticeText = waSentAutomatically
+          ? `✅ <strong>Sent Automatically:</strong> Your saree photo, order ID, and delivery details were dispatched directly to CB TRENDZ WhatsApp without needing any click.`
+          : (waStatus.configured
+              ? `📲 Payment verified! If you also want to chat with us directly on WhatsApp, tap the green button below:`
+              : `📲 Payment verified! Tap the green button below if you'd like to send your saree order directly on WhatsApp.`);
 
         try {
           localStorage.removeItem('cbtrendz_cart');
@@ -234,7 +232,7 @@
         card.innerHTML = `
           <div class="return-icon paid">✓</div>
           <h1 class="return-title">Payment Verified &amp; Confirmed!</h1>
-          <p class="return-sub">Thank you${cust.name ? ', <strong>' + cust.name + '</strong>' : ''}! Your Cashfree payment of <strong>${formatINR(amount)}</strong> is confirmed. Opening WhatsApp automatically with your saree details &amp; photo...</p>
+          <p class="return-sub">Thank you${cust.name ? ', <strong>' + cust.name + '</strong>' : ''}! Your Cashfree payment of <strong>${formatINR(amount)}</strong> is confirmed. ${waSubMessage}</p>
 
           <div class="success-receipt-card" style="text-align:left;">
             <div class="receipt-header-row">
@@ -283,12 +281,12 @@
           </div>
 
           <div class="success-wa-notice" style="margin-top:14px;">
-            📲 Redirecting to WhatsApp automatically with your saree details &amp; photo link. If it doesn't open, tap the green button below:
+            ${waNoticeText}
           </div>
 
           <div class="return-actions">
             <a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="btn-success-wa">
-              💬 Send Order &amp; Saree Photo on WhatsApp Now
+              💬 ${waSentAutomatically ? 'Message Shop on WhatsApp' : 'Send Order &amp; Saree Photo on WhatsApp Now'}
             </a>
             <button type="button" class="btn-success-print" onclick="window.print()">
               🖨️ Print Invoice Receipt
@@ -298,8 +296,6 @@
             </a>
           </div>
         `;
-
-        openWhatsAppAutomatically(waUrl);
       }
 
       function renderPending(data) {

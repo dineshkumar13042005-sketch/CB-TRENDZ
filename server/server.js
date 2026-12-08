@@ -22,6 +22,8 @@ const crypto = require('crypto');
 require('dotenv').config({ path: path.join(__dirname, '..', '.env') });
 require('dotenv').config({ path: path.join(__dirname, '.env') });
 
+const { sendOrderWhatsAppNotification } = require('../api/_whatsapp');
+
 const app = express();
 const PORT = process.env.PORT || 5000;
 
@@ -639,6 +641,59 @@ app.post('/api/cashfree/create-order', async (req, res) => {
 });
 
 /**
+ * Sends zero-click WhatsApp order + saree photo notification once per paid order.
+ */
+async function notifyPaidOrderWhatsApp(order, req, extraOrderData = {}) {
+  if (!order) return { configured: false, sent: false, reason: 'missing_order' };
+  if (order.whatsappNotification && order.whatsappNotification.sent) {
+    return order.whatsappNotification;
+  }
+
+  const cust = order.customer || {};
+  const items = Array.isArray(order.items) ? order.items : [];
+  const itemsSummary = items
+    .map(it => `${it.name} (x${it.quantity || 1} - Rs.${it.itemTotal || it.price || 0})`)
+    .join(', ');
+  const firstPhoto = (items[0] && items[0].image) || 'images/IMG_6555_enhanced_straight.jpg';
+  const addressLine = [cust.address, cust.city, cust.pincode].filter(Boolean).join(', ');
+
+  const mergedOrderTags = extraOrderData.order_tags || {
+    items_summary: itemsSummary || 'CB Trendz Saree',
+    photo_path: firstPhoto,
+    cust_name: cust.name || 'Customer',
+    cust_phone: cust.phone || '',
+    cust_address: addressLine || 'N/A'
+  };
+
+  const mergedCustomer = extraOrderData.customer_details || {
+    customer_name: cust.name,
+    customer_phone: cust.phone
+  };
+
+  const host = req && typeof req.get === 'function' ? req.get('host') : '';
+  const siteOrigin = host ? `${req.protocol}://${host}` : undefined;
+
+  const result = await sendOrderWhatsAppNotification(
+    {
+      orderId: order.orderId,
+      amount: order.amount,
+      paymentId: order.paymentId,
+      transactionRef: order.bankTxnId || order.paymentId || order.orderId,
+      paymentMethod: order.paymentMethod || 'Cashfree',
+      order_tags: mergedOrderTags,
+      customer_details: mergedCustomer
+    },
+    { siteOrigin }
+  );
+
+  if (result.sent) {
+    order.whatsappNotification = result;
+    saveOrder(order);
+  }
+  return result;
+}
+
+/**
  * GET /api/cashfree/order-status/:orderId
  * Live verification of Cashfree payment status directly from Cashfree PG API
  */
@@ -657,6 +712,7 @@ app.get('/api/cashfree/order-status/:orderId', async (req, res) => {
 
     // 1. If already PAID, return immediately (Idempotent)
     if (order.paymentStatus === 'PAID') {
+      const whatsappNotification = await notifyPaidOrderWhatsApp(order, req);
       return res.json({
         success: true,
         status: 'PAID',
@@ -665,7 +721,8 @@ app.get('/api/cashfree/order-status/:orderId', async (req, res) => {
         amount: order.amount,
         paidAt: order.paidAt,
         transactionRef: order.bankTxnId || order.paymentId || order.orderId,
-        order
+        order,
+        whatsappNotification
       });
     }
 
@@ -729,6 +786,8 @@ app.get('/api/cashfree/order-status/:orderId', async (req, res) => {
             order.paidAt = new Date().toISOString();
             saveOrder(order);
 
+            const whatsappNotification = await notifyPaidOrderWhatsApp(order, req, orderData);
+
             return res.json({
               success: true,
               status: 'PAID',
@@ -739,7 +798,8 @@ app.get('/api/cashfree/order-status/:orderId', async (req, res) => {
               transactionRef: order.bankTxnId,
               order,
               order_tags: orderData.order_tags || null,
-              customer_details: orderData.customer_details || null
+              customer_details: orderData.customer_details || null,
+              whatsappNotification
             });
           } else if (orderData.order_status === 'EXPIRED' || orderData.order_status === 'TERMINATED') {
             order.paymentStatus = 'FAILED';
@@ -843,7 +903,7 @@ app.post('/api/cashfree/simulate-test-payment', (req, res) => {
  * POST /api/cashfree-webhook
  * Cashfree Webhook endpoint with HMAC-SHA256 signature verification
  */
-app.post('/api/cashfree-webhook', (req, res) => {
+app.post('/api/cashfree-webhook', async (req, res) => {
   try {
     const signature = req.headers['x-webhook-signature'];
     const timestamp = req.headers['x-webhook-timestamp'];
@@ -905,6 +965,11 @@ app.post('/api/cashfree-webhook', (req, res) => {
       order.bankTxnId = paymentData?.bank_reference || order.paymentId;
       order.paidAt = new Date().toISOString();
       saveOrder(order);
+
+      await notifyPaidOrderWhatsApp(order, req, {
+        order_tags: orderData?.order_tags,
+        customer_details: payload.data?.customer_details
+      });
 
       console.log(`✅ Order ${orderId} marked as PAID via Cashfree webhook.`);
     } else if (eventType === 'PAYMENT_FAILED_WEBHOOK' || paymentData?.payment_status === 'FAILED') {

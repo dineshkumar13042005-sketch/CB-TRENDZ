@@ -146,11 +146,15 @@ module.exports = async function handler(req, res) {
       });
     } else {
       const returnOrigin = (process.env.PUBLIC_SITE_URL || '').trim().replace(/\/+$/, '');
-      const effectiveReturnUrl = returnOrigin.startsWith('https://')
-        ? `${returnOrigin}/payment-return.html?order_id={order_id}`
-        : (origin.startsWith('https://') || cf.env !== 'PRODUCTION'
-          ? `${origin}/payment-return.html?order_id={order_id}`
-          : null);
+      const effectiveBaseUrl = returnOrigin.startsWith('https://')
+        ? returnOrigin
+        : (origin.startsWith('https://') || cf.env !== 'PRODUCTION' ? origin.replace(/\/+$/, '') : '');
+      const effectiveReturnUrl = effectiveBaseUrl
+        ? `${effectiveBaseUrl}/payment-return.html?order_id={order_id}`
+        : null;
+      const effectiveNotifyUrl = effectiveBaseUrl.startsWith('https://')
+        ? `${effectiveBaseUrl}/api/cashfree-webhook`
+        : null;
 
       const itemsSummary = verifiedItems
         .map(it => `${it.name} (x${it.quantity} - Rs.${it.itemTotal})`)
@@ -179,8 +183,10 @@ module.exports = async function handler(req, res) {
         order_note: `CB TRENDZ Saree Order: ${orderId}`
       };
 
-      if (effectiveReturnUrl) {
-        payload.order_meta = { return_url: effectiveReturnUrl };
+      if (effectiveReturnUrl || effectiveNotifyUrl) {
+        payload.order_meta = {};
+        if (effectiveReturnUrl) payload.order_meta.return_url = effectiveReturnUrl;
+        if (effectiveNotifyUrl) payload.order_meta.notify_url = effectiveNotifyUrl;
       }
 
       const cfRes = await fetch(`${cf.baseUrl}/orders`, {
