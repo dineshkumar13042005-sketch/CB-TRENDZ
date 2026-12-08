@@ -13,6 +13,7 @@ const crypto = require('crypto');
 require('dotenv').config({ path: path.join(__dirname, '..', '.env') });
 
 const { sendOrderWhatsAppNotification } = require('./_whatsapp');
+const { sendOrderEmailNotification } = require('./_mailer');
 
 function isPlaceholderKey(key) {
   if (!key) return true;
@@ -147,22 +148,24 @@ async function handler(req, res) {
     const host = (req.headers['x-forwarded-host'] || req.headers.host || '').split(',')[0].trim();
     const siteOrigin = host ? `${proto}://${host}` : undefined;
 
-    const whatsappNotification = await sendOrderWhatsAppNotification(
-      {
-        orderId,
-        amount: resolvedAmount,
-        paymentId: String(paymentData.cf_payment_id || `cf_${Date.now()}`),
-        transactionRef: paymentData.bank_reference || paymentData.cf_payment_id || orderId,
-        paymentMethod: paymentData.payment_group
-          ? `Cashfree (${String(paymentData.payment_group).toUpperCase()})`
-          : 'Cashfree',
-        order_tags: orderTags,
-        customer_details: resolvedCustomer
-      },
-      { siteOrigin }
-    );
+    const notifyPayload = {
+      orderId,
+      amount: resolvedAmount,
+      paymentId: String(paymentData.cf_payment_id || `cf_${Date.now()}`),
+      transactionRef: paymentData.bank_reference || paymentData.cf_payment_id || orderId,
+      paymentMethod: paymentData.payment_group
+        ? `Cashfree (${String(paymentData.payment_group).toUpperCase()})`
+        : 'Cashfree',
+      order_tags: orderTags,
+      customer_details: resolvedCustomer
+    };
 
-    return res.status(200).json({ status: 'ok', orderId, whatsappNotification });
+    const [whatsappNotification, emailNotification] = await Promise.all([
+      sendOrderWhatsAppNotification(notifyPayload, { siteOrigin }),
+      sendOrderEmailNotification(notifyPayload, { siteOrigin })
+    ]);
+
+    return res.status(200).json({ status: 'ok', orderId, whatsappNotification, emailNotification });
   } catch (err) {
     console.error('Error in /api/cashfree-webhook:', err.message);
     return res.status(500).json({ success: false, message: 'Webhook server error.' });

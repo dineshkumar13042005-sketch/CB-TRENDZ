@@ -9,6 +9,7 @@ const path = require('path');
 require('dotenv').config({ path: path.join(__dirname, '..', '.env') });
 
 const { sendOrderWhatsAppNotification } = require('./_whatsapp');
+const { sendOrderEmailNotification } = require('./_mailer');
 
 function isPlaceholderKey(key) {
   if (!key) return true;
@@ -137,18 +138,20 @@ module.exports = async function handler(req, res) {
       const host = (req.headers['x-forwarded-host'] || req.headers.host || '').split(',')[0].trim();
       const siteOrigin = host ? `${proto}://${host}` : undefined;
 
-      const whatsappNotification = await sendOrderWhatsAppNotification(
-        {
-          orderId: orderData.order_id,
-          amount: orderData.order_amount,
-          paymentId,
-          transactionRef: bankTxnId,
-          paymentMethod,
-          order_tags: orderData.order_tags || null,
-          customer_details: orderData.customer_details || null
-        },
-        { siteOrigin }
-      );
+      const orderNotifyPayload = {
+        orderId: orderData.order_id,
+        amount: orderData.order_amount,
+        paymentId,
+        transactionRef: bankTxnId,
+        paymentMethod,
+        order_tags: orderData.order_tags || null,
+        customer_details: orderData.customer_details || null
+      };
+
+      const [whatsappNotification, emailNotification] = await Promise.all([
+        sendOrderWhatsAppNotification(orderNotifyPayload, { siteOrigin }),
+        sendOrderEmailNotification(orderNotifyPayload, { siteOrigin })
+      ]);
 
       return res.status(200).json({
         success: true,
@@ -163,7 +166,8 @@ module.exports = async function handler(req, res) {
         paidAt,
         order_tags: orderData.order_tags || null,
         customer_details: orderData.customer_details || null,
-        whatsappNotification
+        whatsappNotification,
+        emailNotification
       });
     }
 

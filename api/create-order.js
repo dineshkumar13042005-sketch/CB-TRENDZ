@@ -178,6 +178,7 @@ module.exports = async function handler(req, res) {
           photo_path: firstPhoto || 'images/IMG_6555_enhanced_straight.jpg',
           cust_name: customerName.slice(0, 250),
           cust_phone: cleanPhone,
+          cust_email: (cust.email || '').trim().slice(0, 250),
           cust_address: deliveryAddr || 'N/A'
         },
         order_note: `CB TRENDZ Saree Order: ${orderId}`

@@ -89,6 +89,25 @@
     .btn-return-home:hover {
       background: var(--maroon-hover);
     }
+    .btn-success-email {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: #FBF6F0;
+      color: #58104B;
+      border: 1.5px solid #D4B483;
+      padding: 13px 20px;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      text-decoration: none;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+    .btn-success-email:hover {
+      background: #F4EAD9;
+      border-color: #58104B;
+    }
   </style>
 </head>
 <body>
@@ -166,6 +185,7 @@
           cust = {
             name: tags.cust_name || cfCust.customer_name || 'Customer',
             phone: tags.cust_phone || cfCust.customer_phone || '',
+            email: tags.cust_email || cfCust.customer_email || '',
             address: tags.cust_address || ''
           };
         }
@@ -206,23 +226,59 @@
         return 'https://wa.me/918778522690?text=' + encodeURIComponent(msg);
       }
 
+      function buildMailtoUrl(data, resolved) {
+        const { items, cust, amount } = resolved;
+        const txn = data.transactionRef || data.paymentId || data.orderId;
+        const itemsLines = items.map((item, idx) => {
+          const photoUrl = getPublicPhotoUrl(item.image || (data.order_tags && data.order_tags.photo_path));
+          return [
+            `Saree ${idx + 1}: ${item.name}`,
+            `  Quantity: ${item.quantity || 1}`,
+            `  Amount: Rs.${((item.price || 0) * (item.quantity || 1)).toLocaleString('en-IN')}`,
+            photoUrl ? `  Saree Photo: ${photoUrl}` : ''
+          ].filter(Boolean).join('\n');
+        }).join('\n\n');
+
+        const addressLine = [cust.address, cust.city, cust.pincode].filter(Boolean).join(', ');
+        const subject = `Confirmed Saree Order #${data.orderId} - CB TRENDZ`;
+        const body = [
+          `CONFIRMED SAREE ORDER - CB TRENDZ`,
+          `----------------------------------`,
+          `Order ID: ${data.orderId}`,
+          `Amount Paid: Rs.${Number(amount).toLocaleString('en-IN')} (${data.paymentMethod || 'Cashfree'})`,
+          `Transaction Ref: ${txn}`,
+          itemsLines ? `\nSarees Ordered:\n${itemsLines}` : '',
+          cust.name ? `\nDelivery Details:\nName: ${cust.name}\nPhone: ${cust.phone || ''}${cust.email ? '\nEmail: ' + cust.email : ''}\nAddress: ${addressLine}` : ''
+        ].filter(Boolean).join('\n');
+
+        return `mailto:cbtrendzofficial@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      }
+
       function renderPaid(data) {
         const pending = getPendingOrder();
         const resolved = resolveOrderDetails(data, pending);
         const { items, cust, amount } = resolved;
         const waUrl = buildWhatsAppUrl(data, resolved);
+        const mailtoUrl = buildMailtoUrl(data, resolved);
         const waStatus = data.whatsappNotification || {};
+        const emailStatus = data.emailNotification || {};
         const waSentAutomatically = Boolean(waStatus.sent);
+        const emailSentAutomatically = Boolean(emailStatus.sent);
 
-        const waSubMessage = waSentAutomatically
-          ? `Order confirmation &amp; saree photo have been sent automatically to our WhatsApp.`
+        const waSubMessage = (emailSentAutomatically || waSentAutomatically)
+          ? `Order confirmation &amp; saree photo have been sent automatically.`
           : `Order confirmation is ready below.`;
 
-        const waNoticeText = waSentAutomatically
-          ? `✅ <strong>Sent Automatically:</strong> Your saree photo, order ID, and delivery details were dispatched directly to CB TRENDZ WhatsApp without needing any click.`
-          : (waStatus.configured
-              ? `📲 Payment verified! If you also want to chat with us directly on WhatsApp, tap the green button below:`
-              : `📲 Payment verified! Tap the green button below if you'd like to send your saree order directly on WhatsApp.`);
+        const noticeParts = [];
+        if (emailSentAutomatically) {
+          noticeParts.push(`📧 <strong>Order Email Sent:</strong> Confirmation with saree photo sent to <strong>${emailStatus.notifyEmail || 'cbtrendzofficial@gmail.com'}</strong>${cust.email ? ' &amp; ' + cust.email : ''}.`);
+        }
+        if (waSentAutomatically) {
+          noticeParts.push(`✅ <strong>WhatsApp Sent Automatically:</strong> Order details &amp; saree photo sent to CB TRENDZ WhatsApp.`);
+        }
+        const waNoticeText = noticeParts.length > 0
+          ? noticeParts.join('<br/>')
+          : `📲 Payment verified! Use the buttons below to send your order details &amp; saree photo via Email or WhatsApp.`;
 
         try {
           localStorage.removeItem('cbtrendz_cart');
@@ -285,6 +341,9 @@
           </div>
 
           <div class="return-actions">
+            <a href="${mailtoUrl}" class="btn-success-email">
+              📧 ${emailSentAutomatically ? 'Email Order Copy Again' : 'Send Order Details by Email'}
+            </a>
             <a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="btn-success-wa">
               💬 ${waSentAutomatically ? 'Message Shop on WhatsApp' : 'Send Order &amp; Saree Photo on WhatsApp Now'}
             </a>

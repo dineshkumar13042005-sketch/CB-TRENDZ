@@ -2034,9 +2034,11 @@ async function goToPaymentStep() {
   const addressEl = document.getElementById('cust-address');
   const cityEl = document.getElementById('cust-city');
   const pincodeEl = document.getElementById('cust-pincode');
+  const emailEl = document.getElementById('cust-email');
 
   const name = nameEl?.value.trim();
   const phone = phoneEl?.value.trim();
+  const email = emailEl?.value.trim() || '';
   const address = addressEl?.value.trim();
   let city = cityEl?.value.trim();
   let pincode = pincodeEl?.value.trim();
@@ -2093,6 +2095,7 @@ async function goToPaymentStep() {
   currentCustomer = {
     name,
     phone: phoneDigits.length === 10 ? phoneDigits : phoneDigits.slice(-10),
+    email,
     address,
     city,
     pincode: pinDigits

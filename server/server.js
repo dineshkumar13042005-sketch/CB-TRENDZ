@@ -23,6 +23,7 @@ require('dotenv').config({ path: path.join(__dirname, '..', '.env') });
 require('dotenv').config({ path: path.join(__dirname, '.env') });
 
 const { sendOrderWhatsAppNotification } = require('../api/_whatsapp');
+const { sendOrderEmailNotification } = require('../api/_mailer');
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -641,12 +642,14 @@ app.post('/api/cashfree/create-order', async (req, res) => {
 });
 
 /**
- * Sends zero-click WhatsApp order + saree photo notification once per paid order.
+ * Sends zero-click WhatsApp & Email order + saree photo notifications once per paid order.
  */
-async function notifyPaidOrderWhatsApp(order, req, extraOrderData = {}) {
-  if (!order) return { configured: false, sent: false, reason: 'missing_order' };
-  if (order.whatsappNotification && order.whatsappNotification.sent) {
-    return order.whatsappNotification;
+async function notifyPaidOrderChannels(order, req, extraOrderData = {}) {
+  if (!order) {
+    return {
+      whatsappNotification: { configured: false, sent: false, reason: 'missing_order' },
+      emailNotification: { configured: false, sent: false, reason: 'missing_order' }
+    };
   }
 
   const cust = order.customer || {};
@@ -662,35 +665,51 @@ async function notifyPaidOrderWhatsApp(order, req, extraOrderData = {}) {
     photo_path: firstPhoto,
     cust_name: cust.name || 'Customer',
     cust_phone: cust.phone || '',
+    cust_email: cust.email || '',
     cust_address: addressLine || 'N/A'
   };
 
   const mergedCustomer = extraOrderData.customer_details || {
     customer_name: cust.name,
-    customer_phone: cust.phone
+    customer_phone: cust.phone,
+    customer_email: cust.email
   };
 
   const host = req && typeof req.get === 'function' ? req.get('host') : '';
   const siteOrigin = host ? `${req.protocol}://${host}` : undefined;
 
-  const result = await sendOrderWhatsAppNotification(
-    {
-      orderId: order.orderId,
-      amount: order.amount,
-      paymentId: order.paymentId,
-      transactionRef: order.bankTxnId || order.paymentId || order.orderId,
-      paymentMethod: order.paymentMethod || 'Cashfree',
-      order_tags: mergedOrderTags,
-      customer_details: mergedCustomer
-    },
-    { siteOrigin }
-  );
+  const payload = {
+    orderId: order.orderId,
+    amount: order.amount,
+    paymentId: order.paymentId,
+    transactionRef: order.bankTxnId || order.paymentId || order.orderId,
+    paymentMethod: order.paymentMethod || 'Cashfree',
+    order_tags: mergedOrderTags,
+    customer_details: mergedCustomer
+  };
 
-  if (result.sent) {
-    order.whatsappNotification = result;
-    saveOrder(order);
+  const whatsappPromise = (order.whatsappNotification && order.whatsappNotification.sent)
+    ? Promise.resolve(order.whatsappNotification)
+    : sendOrderWhatsAppNotification(payload, { siteOrigin });
+
+  const emailPromise = (order.emailNotification && order.emailNotification.sent)
+    ? Promise.resolve(order.emailNotification)
+    : sendOrderEmailNotification(payload, { siteOrigin });
+
+  const [whatsappNotification, emailNotification] = await Promise.all([whatsappPromise, emailPromise]);
+
+  let changed = false;
+  if (whatsappNotification.sent && !(order.whatsappNotification && order.whatsappNotification.sent)) {
+    order.whatsappNotification = whatsappNotification;
+    changed = true;
   }
-  return result;
+  if (emailNotification.sent && !(order.emailNotification && order.emailNotification.sent)) {
+    order.emailNotification = emailNotification;
+    changed = true;
+  }
+  if (changed) saveOrder(order);
+
+  return { whatsappNotification, emailNotification };
 }
 
 /**
@@ -712,7 +731,7 @@ app.get('/api/cashfree/order-status/:orderId', async (req, res) => {
 
     // 1. If already PAID, return immediately (Idempotent)
     if (order.paymentStatus === 'PAID') {
-      const whatsappNotification = await notifyPaidOrderWhatsApp(order, req);
+      const { whatsappNotification, emailNotification } = await notifyPaidOrderChannels(order, req);
       return res.json({
         success: true,
         status: 'PAID',
@@ -722,7 +741,8 @@ app.get('/api/cashfree/order-status/:orderId', async (req, res) => {
         paidAt: order.paidAt,
         transactionRef: order.bankTxnId || order.paymentId || order.orderId,
         order,
-        whatsappNotification
+        whatsappNotification,
+        emailNotification
       });
     }
 
@@ -786,7 +806,7 @@ app.get('/api/cashfree/order-status/:orderId', async (req, res) => {
             order.paidAt = new Date().toISOString();
             saveOrder(order);
 
-            const whatsappNotification = await notifyPaidOrderWhatsApp(order, req, orderData);
+            const { whatsappNotification, emailNotification } = await notifyPaidOrderChannels(order, req, orderData);
 
             return res.json({
               success: true,
@@ -799,7 +819,8 @@ app.get('/api/cashfree/order-status/:orderId', async (req, res) => {
               order,
               order_tags: orderData.order_tags || null,
               customer_details: orderData.customer_details || null,
-              whatsappNotification
+              whatsappNotification,
+              emailNotification
             });
           } else if (orderData.order_status === 'EXPIRED' || orderData.order_status === 'TERMINATED') {
             order.paymentStatus = 'FAILED';
@@ -966,7 +987,7 @@ app.post('/api/cashfree-webhook', async (req, res) => {
       order.paidAt = new Date().toISOString();
       saveOrder(order);
 
-      await notifyPaidOrderWhatsApp(order, req, {
+      await notifyPaidOrderChannels(order, req, {
         order_tags: orderData?.order_tags,
         customer_details: payload.data?.customer_details
       });
