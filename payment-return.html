@@ -149,18 +149,19 @@
       function resolveOrderDetails(data, pending) {
         const tags = data.order_tags || {};
         const cfCust = data.customer_details || {};
+        const matchingPending = (pending && (!pending.orderId || pending.orderId === data.orderId)) ? pending : null;
 
-        let items = (data.order && data.order.items) || (pending && pending.items) || [];
-        if ((!items || items.length === 0) && tags.items_summary) {
+        let items = (data.order && data.order.items) || (matchingPending && matchingPending.items) || [];
+        if ((!items || items.length === 0) && (tags.items_summary || tags.photo_path)) {
           items = [{
-            name: tags.items_summary,
+            name: tags.items_summary || 'CB TRENDZ Saree',
             quantity: 1,
             price: data.amount || 0,
-            image: tags.photo_path || ''
+            image: tags.photo_path || 'images/IMG_6555_enhanced_straight.jpg'
           }];
         }
 
-        let cust = (data.order && data.order.customer) || (pending && pending.customer) || {};
+        let cust = (data.order && data.order.customer) || (matchingPending && matchingPending.customer) || {};
         if (!cust.name && (tags.cust_name || cfCust.customer_name)) {
           cust = {
             name: tags.cust_name || cfCust.customer_name || 'Customer',
@@ -169,7 +170,7 @@
           };
         }
 
-        const amount = data.amount || (pending && pending.amount) || 0;
+        const amount = data.amount || (matchingPending && matchingPending.amount) || 0;
         return { items, cust, amount };
       }
 
@@ -268,7 +269,7 @@
                 ${items.map(item => `
                   <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.86rem; margin-bottom:8px; padding-bottom:6px; border-bottom:1px dashed #EDE5DA;">
                     <div style="display:flex; align-items:center; gap:10px;">
-                      <img src="${item.image || (data.order_tags && data.order_tags.photo_path) || 'images/saree1.jpg'}" alt="${item.name}" style="width:42px; height:42px; object-fit:cover; border-radius:6px;" />
+                      <img src="${item.image || (data.order_tags && data.order_tags.photo_path) || 'images/IMG_6555_enhanced_straight.jpg'}" alt="${item.name}" style="width:56px; height:70px; object-fit:cover; border-radius:6px; border:1px solid #E2DBD0;" onerror="this.onerror=null; this.src='images/IMG_6555_enhanced_straight.jpg';" />
                       <div>
                         <strong>${item.name}</strong>
                         <div style="font-size:0.75rem; color:#7A7272;">Qty: ${item.quantity || 1}</div>

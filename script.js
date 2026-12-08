@@ -2511,7 +2511,6 @@ function openCheckoutModalWithItems(items) {
 
   const preview = document.getElementById('checkout-items-preview');
   const totalEl = document.getElementById('checkout-total');
-  const phonepeAmountEl = document.getElementById('phonepe-amount-display');
 
   let total = 0;
   if (preview) {
@@ -2532,7 +2531,6 @@ function openCheckoutModalWithItems(items) {
   }
 
   if (totalEl) totalEl.textContent = formatINR(total);
-  if (phonepeAmountEl) phonepeAmountEl.textContent = formatINR(total);
 
   modal.classList.add('open');
   document.body.classList.add('no-scroll');
