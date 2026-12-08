@@ -8,34 +8,12 @@
 const path = require('path');
 require('dotenv').config({ path: path.join(__dirname, '..', '.env') });
 
-const { sendOrderWhatsAppNotification } = require('./_whatsapp');
-const { sendOrderEmailNotification } = require('./_mailer');
-
-function isPlaceholderKey(key) {
-  if (!key) return true;
-  const lower = String(key).toLowerCase();
-  return lower.includes('your') || lower.includes('dummy') || lower.includes('placeholder');
-}
-
-function getCashfreeConfig() {
-  const appId = (process.env.CASHFREE_APP_ID || '').trim();
-  const secretKey = (process.env.CASHFREE_SECRET_KEY || '').trim();
-
-  let env = (process.env.CASHFREE_ENV || 'TEST').trim().toUpperCase();
-  if (secretKey.startsWith('cfsk_ma_prod_')) {
-    env = 'PRODUCTION';
-  } else if (secretKey.startsWith('cfsk_ma_test_')) {
-    env = 'TEST';
-  }
-
-  const apiVersion = (process.env.CASHFREE_API_VERSION || '2023-08-01').trim();
-  const isConfigured = Boolean(appId && secretKey && !isPlaceholderKey(appId) && !isPlaceholderKey(secretKey));
-  const baseUrl = env === 'PRODUCTION'
-    ? 'https://api.cashfree.com/pg'
-    : 'https://sandbox.cashfree.com/pg';
-
-  return { appId, secretKey, env, apiVersion, isConfigured, baseUrl };
-}
+const {
+  getCashfreeConfig,
+  resolveSiteOrigin,
+  fetchCashfreeOrderAndPayments,
+  verifyAndNotifyCashfreeOrder
+} = require('./_cashfree');
 
 module.exports = async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
@@ -82,92 +60,55 @@ module.exports = async function handler(req, res) {
       });
     }
 
-    const orderRes = await fetch(`${cf.baseUrl}/orders/${encodeURIComponent(orderId)}`, {
-      method: 'GET',
-      headers: {
-        'x-client-id': cf.appId,
-        'x-client-secret': cf.secretKey,
-        'x-api-version': cf.apiVersion
-      }
-    });
-
-    const orderData = await orderRes.json();
-
-    if (!orderRes.ok) {
-      return res.status(orderRes.status === 404 ? 404 : 502).json({
+    const fetched = await fetchCashfreeOrderAndPayments(orderId, cf);
+    if (!fetched.ok) {
+      return res.status(fetched.httpStatus === 404 ? 404 : 502).json({
         success: false,
-        status: orderRes.status === 404 ? 'NOT_FOUND' : 'ERROR',
+        status: fetched.httpStatus === 404 ? 'NOT_FOUND' : 'ERROR',
         orderId,
-        message: orderData.message || `Order ${orderId} could not be verified with Cashfree.`
+        message: fetched.orderData?.message || `Order ${orderId} could not be verified with Cashfree.`
       });
     }
 
+    const { orderData, paymentsList } = fetched;
+
     if (orderData.order_status === 'PAID') {
-      let paymentId = `cf_pay_${orderData.cf_order_id || Date.now()}`;
-      let bankTxnId = orderData.order_id;
-      let paymentMethod = 'Cashfree Online';
-      let paidAt = new Date().toISOString();
+      const result = await verifyAndNotifyCashfreeOrder(orderData, paymentsList, {
+        siteOrigin: resolveSiteOrigin(req)
+      });
 
-      try {
-        const paymentsRes = await fetch(`${cf.baseUrl}/orders/${encodeURIComponent(orderId)}/payments`, {
-          method: 'GET',
-          headers: {
-            'x-client-id': cf.appId,
-            'x-client-secret': cf.secretKey,
-            'x-api-version': cf.apiVersion
-          }
+      if (!result.verified) {
+        return res.status(200).json({
+          success: result.status === 'PENDING',
+          status: result.status,
+          orderId: orderData.order_id,
+          amount: orderData.order_amount,
+          message: result.message
         });
-
-        if (paymentsRes.ok) {
-          const paymentsList = await paymentsRes.json();
-          if (Array.isArray(paymentsList) && paymentsList.length > 0) {
-            const successPay = paymentsList.find(p => p.payment_status === 'SUCCESS') || paymentsList[0];
-            paymentId = String(successPay.cf_payment_id || paymentId);
-            bankTxnId = successPay.bank_reference || paymentId;
-            paidAt = successPay.payment_completion_time || paidAt;
-            if (successPay.payment_group) {
-              paymentMethod = `Cashfree (${String(successPay.payment_group).toUpperCase()})`;
-            }
-          }
-        }
-      } catch (pErr) {
-        console.warn('Unable to fetch Cashfree payments breakdown:', pErr.message);
       }
-
-      const proto = (req.headers['x-forwarded-proto'] || 'https').split(',')[0].trim();
-      const host = (req.headers['x-forwarded-host'] || req.headers.host || '').split(',')[0].trim();
-      const siteOrigin = host ? `${proto}://${host}` : undefined;
-
-      const orderNotifyPayload = {
-        orderId: orderData.order_id,
-        amount: orderData.order_amount,
-        paymentId,
-        transactionRef: bankTxnId,
-        paymentMethod,
-        order_tags: orderData.order_tags || null,
-        customer_details: orderData.customer_details || null
-      };
-
-      const [whatsappNotification, emailNotification] = await Promise.all([
-        sendOrderWhatsAppNotification(orderNotifyPayload, { siteOrigin }),
-        sendOrderEmailNotification(orderNotifyPayload, { siteOrigin })
-      ]);
 
       return res.status(200).json({
         success: true,
         status: 'PAID',
-        orderId: orderData.order_id,
-        cfOrderId: orderData.cf_order_id,
-        paymentId,
-        transactionRef: bankTxnId,
-        amount: orderData.order_amount,
-        currency: orderData.order_currency || 'INR',
-        paymentMethod,
-        paidAt,
-        order_tags: orderData.order_tags || null,
-        customer_details: orderData.customer_details || null,
-        whatsappNotification,
-        emailNotification
+        orderId: result.orderId,
+        cfOrderId: result.cfOrderId,
+        paymentId: result.paymentId,
+        transactionRef: result.transactionRef,
+        amount: result.amount,
+        currency: result.currency,
+        paymentMethod: result.paymentMethod,
+        paidAt: result.paidAt,
+        order: {
+          orderId: result.orderId,
+          items: result.items,
+          customer: result.customer,
+          subtotalInINR: result.subtotalInINR,
+          deliveryCharge: result.deliveryCharge
+        },
+        order_tags: result.order_tags,
+        customer_details: result.customer_details,
+        whatsappNotification: result.whatsappNotification,
+        emailNotification: result.emailNotification
       });
     }
 

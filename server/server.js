@@ -23,7 +23,18 @@ require('dotenv').config({ path: path.join(__dirname, '..', '.env') });
 require('dotenv').config({ path: path.join(__dirname, '.env') });
 
 const { sendOrderWhatsAppNotification } = require('../api/_whatsapp');
-const { sendOrderEmailNotification } = require('../api/_mailer');
+const { sendOrderEmailNotification, formatPaymentMethodLabel } = require('../api/_mailer');
+const {
+  SERVER_CATALOG,
+  verifyCartItems,
+  buildCashfreeOrderTags
+} = require('../api/_catalog');
+const {
+  getCashfreeConfig,
+  resolveSiteOrigin,
+  fetchCashfreeOrderAndPayments,
+  verifyAndNotifyCashfreeOrder
+} = require('../api/_cashfree');
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -92,350 +103,8 @@ function findOrder(identifier) {
 }
 
 /**
- * 🔒 SERVER MASTER CATALOG — Security Rule: NEVER trust client-submitted prices.
- * Every order total is recalculated and verified strictly from server catalog.
+ * Server catalog & Cashfree helpers are imported from ../api/_catalog and ../api/_cashfree
  */
-const SERVER_CATALOG = {
-  1: { id: 1, name: 'Kanchi cotton Saree', price: 1350, category: 'cotton', image: 'images/IMG_6513.jpg', images: ['images/IMG_6513.jpg', 'images/IMG_6511.jpg', 'images/IMG_6510.jpg'] },
-  2: { id: 2, name: 'Semi silk Saree', price: 850, category: 'silk', image: 'images/Teal and Gold Banarasi Saree Fold.png' },
-  3: {
-    id: 3,
-    name: 'Semi silk Saree',
-    price: 650,
-    category: 'silk',
-    image: 'images/IMG_6517_enhanced_straight.jpg',
-    images: ['images/IMG_6517_enhanced_straight.jpg', 'images/IMG_6518_enhanced_straight.jpg'],
-    colors: [
-      { id: 'green', name: 'Olive Green', hex: '#7A8C18', borderHex: '#0892A5', image: 'images/IMG_6517_enhanced_straight.jpg', images: ['images/IMG_6517_enhanced_straight.jpg', 'images/IMG_6518_enhanced_straight.jpg'] },
-      { id: 'yellow', name: 'Mustard Yellow', hex: '#E5A510', borderHex: '#B2184B', image: 'images/IMG_6514_enhanced_straight.jpg', images: ['images/IMG_6514_enhanced_straight.jpg', 'images/IMG_6515_enhanced_straight.jpg', 'images/IMG_6516_enhanced_straight.jpg'] }
-    ]
-  },
-  4: {
-    id: 4,
-    name: 'Daily wear Georgette Saree',
-    price: 550,
-    category: 'party',
-    image: 'images/IMG_6523_enhanced_straight.jpg',
-    images: ['images/IMG_6523_enhanced_straight.jpg', 'images/IMG_6524_enhanced_straight.jpg'],
-    colors: [
-      { id: 'yellow', name: 'Mustard Yellow', label: 'Yellow', hex: '#C99A1C', borderHex: '#D4AF70', image: 'images/IMG_6523_enhanced_straight.jpg', images: ['images/IMG_6523_enhanced_straight.jpg', 'images/IMG_6524_enhanced_straight.jpg'] },
-      { id: 'red', name: 'Festive Red', label: 'Red', hex: '#A7171C', borderHex: '#D4AF70', image: 'images/IMG_6525_enhanced_straight.jpg', images: ['images/IMG_6525_enhanced_straight.jpg', 'images/IMG_6526_enhanced_straight.jpg'] },
-      { id: 'pink', name: 'Coral Pink', label: 'Pink', hex: '#E65D65', borderHex: '#D4AF70', image: 'images/IMG_6527_enhanced_straight.jpg', images: ['images/IMG_6527_enhanced_straight.jpg', 'images/IMG_6528_enhanced_straight.jpg'] },
-      { id: 'violet', name: 'Royal Violet', label: 'Violet', hex: '#3E2468', borderHex: '#D4AF70', image: 'images/IMG_6529_enhanced_straight.jpg', images: ['images/IMG_6529_enhanced_straight.jpg', 'images/IMG_6530_enhanced_straight.jpg'] },
-      { id: 'blue', name: 'Royal Blue', label: 'Blue', hex: '#162866', borderHex: '#D4AF70', image: 'images/IMG_6531_enhanced_straight.jpg', images: ['images/IMG_6531_enhanced_straight.jpg', 'images/IMG_6532_enhanced_straight.jpg'] }
-    ]
-  },
-  5: {
-    id: 5,
-    name: 'Moonga Silk Saree',
-    price: 1150,
-    category: 'designer',
-    image: 'images/IMG_6535_enhanced_straight.jpg',
-    images: ['images/IMG_6535_enhanced_straight.jpg', 'images/IMG_6536_enhanced_straight.jpg'],
-    colors: [
-      { id: 'sage_green', name: 'Sage Green', label: 'Sage Green', hex: '#8FA88B', borderHex: '#4B6347', image: 'images/IMG_6535_enhanced_straight.jpg', images: ['images/IMG_6535_enhanced_straight.jpg', 'images/IMG_6536_enhanced_straight.jpg'] },
-      { id: 'lite_green', name: 'Lite Green', label: 'Lite Green', hex: '#9EC264', borderHex: '#5B8023', image: 'images/IMG_6538_enhanced_straight.jpg', images: ['images/IMG_6538_enhanced_straight.jpg', 'images/IMG_6539_enhanced_straight.jpg'] },
-      { id: 'lite_violet', name: 'Lite Violet', label: 'Lite Violet', hex: '#A48EB6', borderHex: '#5E4970', image: 'images/IMG_6542_enhanced_straight.jpg', images: ['images/IMG_6542_enhanced_straight.jpg', 'images/IMG_6543_enhanced_straight.jpg'] }
-    ]
-  },
-  6: { id: 6, name: 'Linen silk Saree', price: 799, category: 'silk', image: 'images/image.png_1dbc01cd_2K.jpg' },
-  7: {
-    id: 7,
-    name: 'Shimmer linen Saree',
-    price: 799,
-    category: 'party',
-    image: 'images/IMG_6544_enhanced_straight.jpg',
-    images: ['images/IMG_6544_enhanced_straight.jpg', 'images/IMG_6545_enhanced_straight.jpg'],
-    colors: [
-      { id: 'pink', name: 'Blush Pink', label: 'Pink', hex: '#D88CA3', borderHex: '#9A4B62', image: 'images/IMG_6544_enhanced_straight.jpg', images: ['images/IMG_6544_enhanced_straight.jpg', 'images/IMG_6545_enhanced_straight.jpg'] },
-      { id: 'brown', name: 'Terracotta Brown', label: 'Brown', hex: '#9B5738', borderHex: '#5C2B14', image: 'images/IMG_6547_enhanced_straight.jpg', images: ['images/IMG_6547_enhanced_straight.jpg', 'images/IMG_6548_enhanced_straight.jpg'] },
-      { id: 'orange', name: 'Lite Orange', label: 'Lite Orange', hex: '#E58C46', borderHex: '#A05118', image: 'images/IMG_6549_enhanced_straight.jpg', images: ['images/IMG_6549_enhanced_straight.jpg', 'images/IMG_6550_enhanced_straight.jpg'] },
-      { id: 'green', name: 'Meadow Green', label: 'Green', hex: '#3E8E41', borderHex: '#1F5C22', image: 'images/IMG_6551_enhanced_straight.jpg', images: ['images/IMG_6551_enhanced_straight.jpg', 'images/IMG_6552_enhanced_straight.jpg', 'images/IMG_6553_enhanced_straight.jpg', 'images/IMG_6554_enhanced_straight.jpg'] }
-    ]
-  },
-  8: { id: 8, name: 'Cotton Saree', price: 499, category: 'cotton', image: 'images/image.png_f03ac051_2K.jpg' },
-  9: {
-    id: 9,
-    name: 'Cotton Saree',
-    price: 1,
-    category: 'cotton',
-    image: 'images/IMG_6555_enhanced_straight.jpg',
-    images: [
-      'images/IMG_6555_enhanced_straight.jpg'
-    ],
-    selectedColor: 'brown',
-    colors: [
-      {
-        id: 'brown',
-        name: 'Terracotta Brown',
-        label: 'Brown',
-        hex: '#8B4513',
-        borderHex: '#D4AF70',
-        image: 'images/IMG_6555_enhanced_straight.jpg',
-        images: [
-          'images/IMG_6555_enhanced_straight.jpg'
-        ]
-      },
-      {
-        id: 'green',
-        name: 'Emerald Green',
-        label: 'Green',
-        hex: '#1E7E34',
-        borderHex: '#D4AF70',
-        image: 'images/IMG_6557_enhanced_straight.jpg',
-        images: [
-          'images/IMG_6557_enhanced_straight.jpg',
-          'images/IMG_6558_enhanced_straight.jpg'
-        ]
-      }
-    ]
-  },
-  10: {
-    id: 10,
-    name: 'Net designer saree',
-    price: 2149,
-    category: 'designer',
-    image: 'images/IMG_6519_enhanced_straight.jpg',
-    images: ['images/IMG_6519_enhanced_straight.jpg', 'images/IMG_6520_enhanced_straight.jpg'],
-    colors: [
-      { id: 'green', name: 'Emerald Green', label: 'Green', hex: '#1B5E3C', borderHex: '#D4AF70', image: 'images/IMG_6519_enhanced_straight.jpg', images: ['images/IMG_6519_enhanced_straight.jpg', 'images/IMG_6520_enhanced_straight.jpg'] },
-      { id: 'red', name: 'Ruby Red', label: 'Red', hex: '#9B111E', borderHex: '#D4AF70', image: 'images/IMG_6521_enhanced_straight.jpg', images: ['images/IMG_6521_enhanced_straight.jpg', 'images/IMG_6522_enhanced_straight.jpg'] }
-    ]
-  },
-  11: {
-    id: 11,
-    name: 'Designer chiffon saree',
-    price: 1249,
-    category: 'designer',
-    image: 'images/IMG_6559_enhanced_straight.jpg',
-    images: ['images/IMG_6559_enhanced_straight.jpg', 'images/IMG_6560_enhanced_straight.jpg'],
-    colors: [
-      { id: 'wine', name: 'Wine Maroon', label: 'Wine', hex: '#4A1521', borderHex: '#D4AF70', image: 'images/IMG_6559_enhanced_straight.jpg', images: ['images/IMG_6559_enhanced_straight.jpg', 'images/IMG_6560_enhanced_straight.jpg'] },
-      { id: 'pink', name: 'Rose Pink', label: 'Pink', hex: '#D96B87', borderHex: '#D4AF70', image: 'images/IMG_6561_enhanced_straight.jpg', images: ['images/IMG_6561_enhanced_straight.jpg', 'images/IMG_6562_enhanced_straight.jpg'] },
-      { id: 'violet', name: 'Soft Violet', label: 'Violet', hex: '#9B7EAA', borderHex: '#D4AF70', image: 'images/IMG_6563_enhanced_straight.jpg', images: ['images/IMG_6563_enhanced_straight.jpg', 'images/IMG_6564_enhanced_straight.jpg'] },
-      { id: 'white', name: 'Pristine White', label: 'White', hex: '#F7F5F0', borderHex: '#C5BCAB', image: 'images/IMG_6565_enhanced_straight.jpg', images: ['images/IMG_6565_enhanced_straight.jpg', 'images/IMG_6566_enhanced_straight.jpg'] },
-      { id: 'red', name: 'Cherry Red', label: 'Red', hex: '#A61732', borderHex: '#D4AF70', image: 'images/IMG_6568_enhanced_straight.jpg', images: ['images/IMG_6568_enhanced_straight.jpg', 'images/IMG_6569_enhanced_straight.jpg'] }
-    ]
-  },
-  12: {
-    id: 12,
-    name: 'Celebrity inspired cotton saree',
-    price: 1059,
-    category: 'cotton',
-    image: 'images/IMG_6570_enhanced_straight.jpg',
-    images: ['images/IMG_6570_enhanced_straight.jpg', 'images/IMG_6571_enhanced_straight.jpg'],
-    colors: [
-      { id: 'violet', name: 'Royal Violet', label: 'Violet', hex: '#4B174A', borderHex: '#D4AF70', image: 'images/IMG_6570_enhanced_straight.jpg', images: ['images/IMG_6570_enhanced_straight.jpg', 'images/IMG_6571_enhanced_straight.jpg'] },
-      { id: 'black', name: 'Jet Black', label: 'Black', hex: '#1A1A1A', borderHex: '#D4AF70', image: 'images/IMG_6573_enhanced_straight.jpg', images: ['images/IMG_6573_enhanced_straight.jpg', 'images/IMG_6572_enhanced_straight.jpg'] },
-      { id: 'red', name: 'Crimson Red', label: 'Red', hex: '#99141D', borderHex: '#D4AF70', image: 'images/IMG_6574_enhanced_straight.jpg', images: ['images/IMG_6574_enhanced_straight.jpg', 'images/IMG_6575_enhanced_straight.jpg'] },
-      { id: 'blue', name: 'Sapphire Blue', label: 'Blue', hex: '#1557A8', borderHex: '#D4AF70', image: 'images/IMG_6576_enhanced_straight.jpg', images: ['images/IMG_6576_enhanced_straight.jpg', 'images/IMG_6577_enhanced_straight.jpg'] },
-      { id: 'yellow_green', name: 'Light Yellow with Green', label: 'Yellow-Green', hex: '#709E18', borderHex: '#E6CF42', image: 'images/IMG_6579_enhanced_straight.jpg', images: ['images/IMG_6579_enhanced_straight.jpg', 'images/IMG_6578_enhanced_straight.jpg'] },
-      { id: 'yellow_violet', name: 'Light Yellow with Violet', label: 'Yellow-Violet', hex: '#6A1E5C', borderHex: '#A89E18', image: 'images/IMG_6580_enhanced_straight.jpg', images: ['images/IMG_6580_enhanced_straight.jpg', 'images/IMG_6581_enhanced_straight.jpg'] }
-    ]
-  },
-  13: {
-    id: 13,
-    name: 'Kalyani cotton saree',
-    price: 1050,
-    category: 'cotton',
-    image: 'images/IMG_6584_enhanced_straight.jpg',
-    images: ['images/IMG_6584_enhanced_straight.jpg', 'images/IMG_6585_enhanced_straight.jpg'],
-    colors: [
-      { id: 'green_black', name: 'Parrot Green with Black', label: 'Green & Black', hex: '#8CA818', borderHex: '#1A1A1A', image: 'images/IMG_6584_enhanced_straight.jpg', images: ['images/IMG_6584_enhanced_straight.jpg', 'images/IMG_6585_enhanced_straight.jpg'] },
-      { id: 'orange_red', name: 'Mustard Orange with Red', label: 'Red & Orange', hex: '#E5A012', borderHex: '#C2185B', image: 'images/IMG_6586_enhanced_straight.jpg', images: ['images/IMG_6586_enhanced_straight.jpg', 'images/IMG_6587_enhanced_straight.jpg'] },
-      { id: 'blue_black', name: 'Jet Black with Royal Blue', label: 'Blue & Black', hex: '#1A1A1A', borderHex: '#1976D2', image: 'images/IMG_6588_enhanced_straight.jpg', images: ['images/IMG_6588_enhanced_straight.jpg', 'images/IMG_6589_enhanced_straight.jpg'] }
-    ]
-  },
-  14: {
-    id: 14,
-    name: 'Royal Kanjivaram Brocade Silk Saree',
-    price: 1299,
-    category: 'wedding',
-    image: 'images/IMG_6488_enhanced_straight.jpg',
-    images: ['images/IMG_6488_enhanced_straight.jpg'],
-    colors: [
-      { id: 'magenta', name: 'Royal Magenta', label: 'Magenta', hex: '#8E1658', borderHex: '#D4AF70', image: 'images/IMG_6488_enhanced_straight.jpg', images: ['images/IMG_6488_enhanced_straight.jpg'] },
-      { id: 'red', name: 'Crimson Red', label: 'Red', hex: '#B31828', borderHex: '#D4AF70', image: 'images/IMG_6489_enhanced_straight.jpg', images: ['images/IMG_6489_enhanced_straight.jpg', 'images/IMG_6490_enhanced_straight.jpg'] },
-      { id: 'green_border', name: 'Copper with Mint Green Border', label: 'Light Green Border', hex: '#6B2337', borderHex: '#38B29C', image: 'images/IMG_6491_enhanced_straight.jpg', images: ['images/IMG_6491_enhanced_straight.jpg', 'images/IMG_6492_enhanced_straight.jpg'] }
-    ]
-  },
-  15: {
-    id: 15,
-    name: 'Soft silk saree',
-    price: 3499,
-    category: 'silk',
-    image: 'images/IMG_6493_enhanced_straight.jpg',
-    images: ['images/IMG_6493_enhanced_straight.jpg', 'images/IMG_6494_enhanced_straight.jpg'],
-    colors: [
-      { id: 'red_mint', name: 'Crimson Red with Mint Border', label: 'Red & Mint', hex: '#B31828', borderHex: '#4CB8A5', image: 'images/IMG_6493_enhanced_straight.jpg', images: ['images/IMG_6493_enhanced_straight.jpg', 'images/IMG_6494_enhanced_straight.jpg'] },
-      { id: 'lite_green', name: 'Emerald Green with Maroon Border', label: 'Lite Green', hex: '#1D7A56', borderHex: '#8B1E2D', image: 'images/IMG_6495_enhanced_straight.jpg', images: ['images/IMG_6495_enhanced_straight.jpg', 'images/IMG_6496_enhanced_straight.jpg'] }
-    ]
-  },
-  16: {
-    id: 16,
-    name: 'Soft silk saree',
-    price: 3499,
-    category: 'silk',
-    image: 'images/IMG_6498_enhanced_straight.jpg',
-    images: ['images/IMG_6498_enhanced_straight.jpg', 'images/IMG_6497_enhanced_straight.jpg'],
-    colors: [
-      { id: 'violet_green', name: 'Royal Violet with Sea Green Border', label: 'Violet & Green', hex: '#3E1854', borderHex: '#2BAE92', image: 'images/IMG_6498_enhanced_straight.jpg', images: ['images/IMG_6498_enhanced_straight.jpg', 'images/IMG_6497_enhanced_straight.jpg'] },
-      { id: 'yellow_maroon', name: 'Mustard Yellow with Maroon Border', label: 'Yellow', hex: '#DCA212', borderHex: '#7E1628', image: 'images/IMG_6499_enhanced_straight.jpg', images: ['images/IMG_6499_enhanced_straight.jpg', 'images/IMG_6500_enhanced_straight.jpg'] }
-    ]
-  },
-  17: {
-    id: 17,
-    name: 'Soft silk saree',
-    price: 3499,
-    category: 'silk',
-    image: 'images/IMG_6502_enhanced_straight.jpg',
-    images: ['images/IMG_6502_enhanced_straight.jpg', 'images/IMG_6505_enhanced_straight.jpg', 'images/IMG_6506_enhanced_straight.jpg'],
-    colors: [
-      { id: 'mustard_purple', name: 'Mustard Yellow with Royal Purple Border', label: 'Mustard & Purple', hex: '#C59A1A', borderHex: '#4A1D65', image: 'images/IMG_6502_enhanced_straight.jpg', images: ['images/IMG_6502_enhanced_straight.jpg', 'images/IMG_6505_enhanced_straight.jpg', 'images/IMG_6506_enhanced_straight.jpg'] }
-    ]
-  },
-  18: {
-    id: 18,
-    name: 'Semi silk saree',
-    price: 1050,
-    category: 'silk',
-    image: 'images/IMG_6507_enhanced_straight.jpg',
-    images: ['images/IMG_6507_enhanced_straight.jpg', 'images/IMG_6508_enhanced_straight.jpg'],
-    colors: [
-      { id: 'rani_pink', name: 'Rani Pink with Copper & Green Border', label: 'Rani Pink', hex: '#D81B60', borderHex: '#B87333', image: 'images/IMG_6507_enhanced_straight.jpg', images: ['images/IMG_6507_enhanced_straight.jpg', 'images/IMG_6508_enhanced_straight.jpg'] }
-    ]
-  },
-  19: {
-    id: 19,
-    name: 'Semi modal silk saree',
-    price: 1100,
-    category: 'party',
-    image: 'images/IMG_6483.jpg',
-    images: ['images/IMG_6483.jpg', 'images/IMG_6484.jpg'],
-    colors: [
-      { id: 'black', name: 'Jet Black with Gold Mirror Border', label: 'Black', hex: '#181818', borderHex: '#D4AF70', image: 'images/IMG_6483.jpg', images: ['images/IMG_6483.jpg', 'images/IMG_6484.jpg'] }
-    ]
-  },
-  20: {
-    id: 20,
-    name: 'Crush chiffon saree',
-    price: 750,
-    category: 'party',
-    image: 'images/IMG_6477.jpg',
-    images: ['images/IMG_6477.jpg'],
-    colors: [
-      { id: 'mauve', name: 'Mauve Rose', label: 'Mauve', hex: '#B85278', borderHex: '#D4AF70', image: 'images/IMG_6477.jpg', images: ['images/IMG_6477.jpg'] },
-      { id: 'yellow', name: 'Mustard Yellow', label: 'Yellow', hex: '#D4B826', borderHex: '#D4AF70', image: 'images/IMG_6479.jpg', images: ['images/IMG_6479.jpg'] },
-      { id: 'sky_blue', name: 'Sky Blue', label: 'Sky Blue', hex: '#5B9BB0', borderHex: '#D4AF70', image: 'images/IMG_6480.jpg', images: ['images/IMG_6480.jpg'] },
-      { id: 'violet', name: 'Royal Violet', label: 'Violet', hex: '#4A1E5C', borderHex: '#D4AF70', image: 'images/IMG_6481.jpg', images: ['images/IMG_6481.jpg', 'images/IMG_6482.jpg'] }
-    ]
-  },
-  21: {
-    id: 21,
-    name: 'Semi silk saree',
-    price: 850,
-    category: 'silk',
-    image: 'images/IMG_6475.jpg',
-    images: ['images/IMG_6475.jpg', 'images/IMG_6474.jpg', 'images/IMG_6476.jpg'],
-    colors: [
-      { id: 'purple', name: 'Royal Purple with Golden Zari', label: 'Purple', hex: '#4B2163', borderHex: '#D4AF70', image: 'images/IMG_6475.jpg', images: ['images/IMG_6475.jpg', 'images/IMG_6474.jpg', 'images/IMG_6476.jpg'] },
-      { id: 'pink', name: 'Rani Pink with Golden Zari', label: 'Pink', hex: '#B82860', borderHex: '#D4AF70', image: 'images/IMG_6472.jpg', images: ['images/IMG_6472.jpg', 'images/IMG_6473.jpg'] }
-    ]
-  },
-  22: {
-    id: 22,
-    name: 'Semi banarasi saree',
-    price: 1100,
-    category: 'silk',
-    image: 'images/IMG_6467.jpg',
-    images: ['images/IMG_6467.jpg', 'images/image.jpg'],
-    colors: [
-      { id: 'royal_blue', name: 'Royal Blue with Turquoise Cyan Border', label: 'Royal Blue', hex: '#183884', borderHex: '#18A2B8', image: 'images/IMG_6467.jpg', images: ['images/IMG_6467.jpg', 'images/image.jpg'] }
-    ]
-  },
-  23: {
-    id: 23,
-    name: 'Golden soft tissue saree',
-    price: 850,
-    category: 'silk',
-    image: 'images/IMG_6471.jpg',
-    images: ['images/IMG_6471.jpg', 'images/IMG_6470.jpg'],
-    colors: [
-      { id: 'gold', name: 'Metallic Champagne Gold', label: 'Gold', hex: '#D4AF37', borderHex: '#E6CA65', image: 'images/IMG_6471.jpg', images: ['images/IMG_6471.jpg', 'images/IMG_6470.jpg'] }
-    ]
-  },
-  24: {
-    id: 24,
-    name: 'Bridal tissue pure silk saree',
-    price: 4499,
-    category: 'silk',
-    image: 'images/IMG_6485.jpg',
-    images: ['images/IMG_6485.jpg', 'images/IMG_6486.jpg'],
-    colors: [
-      { id: 'gold_purple', name: 'Champagne Gold with Royal Purple Border', label: 'Gold & Purple', hex: '#D1C27D', borderHex: '#521469', image: 'images/IMG_6485.jpg', images: ['images/IMG_6485.jpg', 'images/IMG_6486.jpg'] }
-    ]
-  }
-};
-
-// Helper: Calculate and verify cart items against master catalog
-function verifyCartItems(items) {
-  if (!items || !Array.isArray(items) || items.length === 0) {
-    throw new Error('Shopping cart is empty.');
-  }
-
-  let subtotal = 0;
-  const verifiedItems = items.map(item => {
-    const product = SERVER_CATALOG[item.id];
-    if (!product) {
-      throw new Error(`Product with ID ${item.id} does not exist in catalog.`);
-    }
-    const qty = Math.max(1, parseInt(item.quantity, 10) || 1);
-    const itemTotal = product.price * qty;
-    subtotal += itemTotal;
-    return {
-      id: product.id,
-      name: product.name,
-      price: product.price,
-      quantity: qty,
-      itemTotal,
-      image: product.image
-    };
-  });
-
-  const shipping = 0; // Free express shipping across India
-  const totalInINR = subtotal + shipping;
-  const totalInPaise = Math.round(totalInINR * 100);
-
-  return { verifiedItems, subtotal, shipping, totalInINR, totalInPaise };
-}
-
-/**
- * Cashfree Configuration Helper
- */
-function isPlaceholderKey(key) {
-  if (!key) return true;
-  const lower = key.toLowerCase();
-  return lower.includes('your') || lower.includes('dummy') || lower.includes('placeholder');
-}
-
-function getCashfreeConfig() {
-  const appId = (process.env.CASHFREE_APP_ID || '').trim();
-  const secretKey = (process.env.CASHFREE_SECRET_KEY || '').trim();
-  let env = (process.env.CASHFREE_ENV || 'TEST').trim().toUpperCase();
-  if (secretKey.startsWith('cfsk_ma_prod_')) {
-    env = 'PRODUCTION';
-  } else if (secretKey.startsWith('cfsk_ma_test_')) {
-    env = 'TEST';
-  }
-  const apiVersion = process.env.CASHFREE_API_VERSION || '2023-08-01';
-  const isConfigured = Boolean(appId && secretKey && !isPlaceholderKey(appId) && !isPlaceholderKey(secretKey));
-
-  const baseUrl = env === 'PRODUCTION'
-    ? 'https://api.cashfree.com/pg'
-    : 'https://sandbox.cashfree.com/pg';
-
-  return { appId, secretKey, env, apiVersion, isConfigured, baseUrl };
-}
 
 /* ============================================================
    ROUTES
@@ -490,10 +159,11 @@ app.post('/api/cashfree/create-order', async (req, res) => {
   try {
     const { items, customer } = req.body;
 
-    const { verifiedItems, totalInINR, totalInPaise } = verifyCartItems(items);
+    const { verifiedItems, subtotalInINR, deliveryCharge, totalInINR, totalInPaise } = verifyCartItems(items);
 
     // Cashfree order_id: Alphanumeric and characters _ or - up to 45 chars
     const orderId = `CBT_${Date.now()}_${Math.floor(1000 + Math.random() * 9000)}`;
+    const orderCreatedAt = new Date().toISOString();
 
     const cf = getCashfreeConfig();
     const cust = customer || {};
@@ -511,18 +181,22 @@ app.post('/api/cashfree/create-order', async (req, res) => {
       try {
         const returnOrigin = (process.env.PUBLIC_SITE_URL || '').trim().replace(/\/+$/, '');
         const requestOrigin = `${req.protocol}://${req.get('host')}`;
-        const effectiveReturnUrl = returnOrigin.startsWith('https://')
-          ? `${returnOrigin}/payment-return.html?order_id={order_id}`
-          : (requestOrigin.startsWith('https://') || cf.env !== 'PRODUCTION'
-            ? `${requestOrigin}/payment-return.html?order_id={order_id}`
-            : null);
+        const effectiveBaseUrl = returnOrigin.startsWith('https://')
+          ? returnOrigin
+          : (requestOrigin.startsWith('https://') || cf.env !== 'PRODUCTION' ? requestOrigin.replace(/\/+$/, '') : '');
+        const effectiveReturnUrl = effectiveBaseUrl
+          ? `${effectiveBaseUrl}/payment-return.html?order_id={order_id}`
+          : null;
+        const effectiveNotifyUrl = effectiveBaseUrl.startsWith('https://')
+          ? `${effectiveBaseUrl}/api/cashfree-webhook`
+          : null;
 
-        const itemsSummary = verifiedItems
-          .map(it => `${it.name} (x${it.quantity} - Rs.${it.itemTotal})`)
-          .join(', ')
-          .slice(0, 250);
-        const firstPhoto = String((verifiedItems[0] && verifiedItems[0].image) || '').slice(0, 250);
-        const deliveryAddr = [cust.address, cust.city, cust.pincode].filter(Boolean).join(', ').slice(0, 250);
+        const orderTags = buildCashfreeOrderTags(
+          verifiedItems,
+          { ...cust, name: customerName, phone: cleanPhone },
+          deliveryCharge,
+          orderCreatedAt
+        );
 
         const payload = {
           order_id: orderId,
@@ -534,18 +208,14 @@ app.post('/api/cashfree/create-order', async (req, res) => {
             customer_phone: cleanPhone,
             customer_email: customerEmail
           },
-          order_tags: {
-            items_summary: itemsSummary || 'CB Trendz Saree',
-            photo_path: firstPhoto || 'images/IMG_6555_enhanced_straight.jpg',
-            cust_name: customerName.slice(0, 250),
-            cust_phone: cleanPhone,
-            cust_address: deliveryAddr || 'N/A'
-          },
+          order_tags: orderTags,
           order_note: `CB TRENDZ Saree Order: ${orderId}`
         };
 
-        if (effectiveReturnUrl) {
-          payload.order_meta = { return_url: effectiveReturnUrl };
+        if (effectiveReturnUrl || effectiveNotifyUrl) {
+          payload.order_meta = {};
+          if (effectiveReturnUrl) payload.order_meta.return_url = effectiveReturnUrl;
+          if (effectiveNotifyUrl) payload.order_meta.notify_url = effectiveNotifyUrl;
         }
 
         const cfRes = await fetch(`${cf.baseUrl}/orders`, {
@@ -602,6 +272,8 @@ app.post('/api/cashfree/create-order', async (req, res) => {
       orderId,
       cfOrderId,
       paymentSessionId,
+      subtotalInINR,
+      deliveryCharge,
       amount: totalInINR,
       amountInPaise: totalInPaise,
       currency: 'INR',
@@ -615,7 +287,7 @@ app.post('/api/cashfree/create-order', async (req, res) => {
       paymentMethod: 'CASHFREE',
       upiUri,
       isSandboxMock,
-      createdAt: new Date().toISOString()
+      createdAt: orderCreatedAt
     };
 
     saveOrder(newOrder);
@@ -642,7 +314,7 @@ app.post('/api/cashfree/create-order', async (req, res) => {
 });
 
 /**
- * Sends zero-click WhatsApp & Email order + saree photo notifications once per paid order.
+ * Sends zero-click WhatsApp & Admin Email order + saree photo notifications once per verified paid order.
  */
 async function notifyPaidOrderChannels(order, req, extraOrderData = {}) {
   if (!order) {
@@ -652,13 +324,15 @@ async function notifyPaidOrderChannels(order, req, extraOrderData = {}) {
     };
   }
 
+  const cf = getCashfreeConfig();
+  const isVerifiedPaid = Boolean(order.verifiedPaid || (order.simulated && cf.env !== 'PRODUCTION'));
   const cust = order.customer || {};
   const items = Array.isArray(order.items) ? order.items : [];
   const itemsSummary = items
     .map(it => `${it.name} (x${it.quantity || 1} - Rs.${it.itemTotal || it.price || 0})`)
     .join(', ');
   const firstPhoto = (items[0] && items[0].image) || 'images/IMG_6555_enhanced_straight.jpg';
-  const addressLine = [cust.address, cust.city, cust.pincode].filter(Boolean).join(', ');
+  const addressLine = [cust.address, cust.city, cust.state, cust.pincode].filter(Boolean).join(', ');
 
   const mergedOrderTags = extraOrderData.order_tags || {
     items_summary: itemsSummary || 'CB Trendz Saree',
@@ -666,7 +340,11 @@ async function notifyPaidOrderChannels(order, req, extraOrderData = {}) {
     cust_name: cust.name || 'Customer',
     cust_phone: cust.phone || '',
     cust_email: cust.email || '',
-    cust_address: addressLine || 'N/A'
+    cust_address: addressLine || 'N/A',
+    cust_city: cust.city || '',
+    cust_state: cust.state || '',
+    cust_pin: cust.pincode || '',
+    order_ts: order.createdAt || new Date().toISOString()
   };
 
   const mergedCustomer = extraOrderData.customer_details || {
@@ -675,15 +353,24 @@ async function notifyPaidOrderChannels(order, req, extraOrderData = {}) {
     customer_email: cust.email
   };
 
-  const host = req && typeof req.get === 'function' ? req.get('host') : '';
-  const siteOrigin = host ? `${req.protocol}://${host}` : undefined;
+  const siteOrigin = resolveSiteOrigin(req);
 
   const payload = {
+    verifiedPaid: isVerifiedPaid,
     orderId: order.orderId,
+    cfOrderId: order.cfOrderId,
+    orderCreatedAt: order.createdAt,
+    paidAt: order.paidAt,
     amount: order.amount,
+    paymentAmount: order.amount,
+    subtotalInINR: order.subtotalInINR !== undefined ? order.subtotalInINR : order.amount,
+    deliveryCharge: order.deliveryCharge || 0,
     paymentId: order.paymentId,
     transactionRef: order.bankTxnId || order.paymentId || order.orderId,
-    paymentMethod: order.paymentMethod || 'Cashfree',
+    paymentMethod: formatPaymentMethodLabel(order.paymentMethod || 'Cashfree'),
+    paymentStatus: isVerifiedPaid ? 'PAID (VERIFIED)' : (order.paymentStatus || 'PENDING'),
+    items,
+    customer: cust,
     order_tags: mergedOrderTags,
     customer_details: mergedCustomer
   };
@@ -729,7 +416,7 @@ app.get('/api/cashfree/order-status/:orderId', async (req, res) => {
       });
     }
 
-    // 1. If already PAID, return immediately (Idempotent)
+    // 1. If already verified PAID, return idempotently (ensuring deduplicated dispatch)
     if (order.paymentStatus === 'PAID') {
       const { whatsappNotification, emailNotification } = await notifyPaidOrderChannels(order, req);
       return res.json({
@@ -759,54 +446,40 @@ app.get('/api/cashfree/order-status/:orderId', async (req, res) => {
     const cf = getCashfreeConfig();
     if (cf.isConfigured && !order.isSandboxMock) {
       try {
-        const orderRes = await fetch(`${cf.baseUrl}/orders/${order.orderId}`, {
-          method: 'GET',
-          headers: {
-            'x-client-id': cf.appId,
-            'x-client-secret': cf.secretKey,
-            'x-api-version': cf.apiVersion
-          }
-        });
-
-        if (orderRes.ok) {
-          const orderData = await orderRes.json();
+        const fetched = await fetchCashfreeOrderAndPayments(order.orderId, cf);
+        if (fetched.ok) {
+          const { orderData, paymentsList } = fetched;
           if (orderData.order_status === 'PAID') {
-            // Fetch payment details to obtain bank reference / payment id
-            let paymentId = `cf_pay_${Date.now()}`;
-            let bankTxnId = orderData.order_id;
-            let paymentMethod = 'UPI';
+            const verified = await verifyAndNotifyCashfreeOrder(orderData, paymentsList, {
+              siteOrigin: resolveSiteOrigin(req),
+              localItems: order.items,
+              localCustomer: order.customer,
+              orderCreatedAt: order.createdAt
+            });
 
-            try {
-              const paymentsRes = await fetch(`${cf.baseUrl}/orders/${order.orderId}/payments`, {
-                method: 'GET',
-                headers: {
-                  'x-client-id': cf.appId,
-                  'x-client-secret': cf.secretKey,
-                  'x-api-version': cf.apiVersion
-                }
+            if (!verified.verified) {
+              return res.json({
+                success: verified.status === 'PENDING',
+                status: verified.status,
+                orderId: order.orderId,
+                amount: order.amount,
+                message: verified.message
               });
-
-              if (paymentsRes.ok) {
-                const paymentsList = await paymentsRes.json();
-                if (Array.isArray(paymentsList) && paymentsList.length > 0) {
-                  const successfulPayment = paymentsList.find(p => p.payment_status === 'SUCCESS') || paymentsList[0];
-                  paymentId = String(successfulPayment.cf_payment_id || paymentId);
-                  bankTxnId = successfulPayment.bank_reference || paymentId;
-                  paymentMethod = successfulPayment.payment_method ? JSON.stringify(successfulPayment.payment_method) : 'CASHFREE';
-                }
-              }
-            } catch (pErr) {
-              console.warn('Error fetching Cashfree payments list:', pErr.message);
             }
 
             order.paymentStatus = 'PAID';
-            order.paymentId = paymentId;
-            order.bankTxnId = bankTxnId;
-            order.paymentMethod = paymentMethod;
-            order.paidAt = new Date().toISOString();
+            order.verifiedPaid = true;
+            order.paymentId = verified.paymentId;
+            order.bankTxnId = verified.transactionRef;
+            order.paymentMethod = verified.paymentMethod;
+            order.paidAt = verified.paidAt;
+            if (verified.emailNotification && verified.emailNotification.sent) {
+              order.emailNotification = verified.emailNotification;
+            }
+            if (verified.whatsappNotification && verified.whatsappNotification.sent) {
+              order.whatsappNotification = verified.whatsappNotification;
+            }
             saveOrder(order);
-
-            const { whatsappNotification, emailNotification } = await notifyPaidOrderChannels(order, req, orderData);
 
             return res.json({
               success: true,
@@ -819,8 +492,8 @@ app.get('/api/cashfree/order-status/:orderId', async (req, res) => {
               order,
               order_tags: orderData.order_tags || null,
               customer_details: orderData.customer_details || null,
-              whatsappNotification,
-              emailNotification
+              whatsappNotification: verified.whatsappNotification,
+              emailNotification: verified.emailNotification
             });
           } else if (orderData.order_status === 'EXPIRED' || orderData.order_status === 'TERMINATED') {
             order.paymentStatus = 'FAILED';
@@ -893,6 +566,10 @@ app.post('/api/confirm-upi-payment', (req, res) => {
  */
 app.post('/api/cashfree/simulate-test-payment', (req, res) => {
   try {
+    const cf = getCashfreeConfig();
+    if (cf.env === 'PRODUCTION' && cf.isConfigured) {
+      return res.status(403).json({ success: false, message: 'Simulator disabled in PRODUCTION mode.' });
+    }
     const { orderId } = req.body;
     const order = findOrder(orderId);
 
@@ -981,18 +658,42 @@ app.post('/api/cashfree-webhook', async (req, res) => {
     }
 
     if (eventType === 'PAYMENT_SUCCESS_WEBHOOK' || paymentData?.payment_status === 'SUCCESS') {
-      order.paymentStatus = 'PAID';
-      order.paymentId = String(paymentData?.cf_payment_id || `cf_${Date.now()}`);
-      order.bankTxnId = paymentData?.bank_reference || order.paymentId;
-      order.paidAt = new Date().toISOString();
-      saveOrder(order);
-
-      await notifyPaidOrderChannels(order, req, {
-        order_tags: orderData?.order_tags,
-        customer_details: payload.data?.customer_details
-      });
-
-      console.log(`✅ Order ${orderId} marked as PAID via Cashfree webhook.`);
+      if (cf.isConfigured) {
+        const fetched = await fetchCashfreeOrderAndPayments(orderId, cf);
+        if (!fetched.ok) {
+          return res.status(200).json({ status: 'verification_fetch_failed' });
+        }
+        const verified = await verifyAndNotifyCashfreeOrder(fetched.orderData, fetched.paymentsList, {
+          siteOrigin: resolveSiteOrigin(req),
+          localItems: order.items,
+          localCustomer: order.customer,
+          orderCreatedAt: order.createdAt
+        });
+        if (!verified.verified) {
+          return res.status(200).json({ status: verified.status });
+        }
+        order.paymentStatus = 'PAID';
+        order.verifiedPaid = true;
+        order.paymentId = verified.paymentId;
+        order.bankTxnId = verified.transactionRef;
+        order.paymentMethod = verified.paymentMethod;
+        order.paidAt = verified.paidAt;
+        if (verified.emailNotification?.sent) order.emailNotification = verified.emailNotification;
+        if (verified.whatsappNotification?.sent) order.whatsappNotification = verified.whatsappNotification;
+        saveOrder(order);
+        console.log(`✅ Order ${orderId} verified PAID via Cashfree webhook.`);
+      } else {
+        order.paymentStatus = 'PAID';
+        order.verifiedPaid = cf.env !== 'PRODUCTION';
+        order.paymentId = String(paymentData?.cf_payment_id || `cf_${Date.now()}`);
+        order.bankTxnId = paymentData?.bank_reference || order.paymentId;
+        order.paidAt = new Date().toISOString();
+        saveOrder(order);
+        await notifyPaidOrderChannels(order, req, {
+          order_tags: orderData?.order_tags,
+          customer_details: payload.data?.customer_details
+        });
+      }
     } else if (eventType === 'PAYMENT_FAILED_WEBHOOK' || paymentData?.payment_status === 'FAILED') {
       order.paymentStatus = 'FAILED';
       order.failureReason = paymentData?.payment_message || 'Payment failed';

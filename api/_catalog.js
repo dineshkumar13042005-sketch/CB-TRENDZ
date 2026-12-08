@@ -1,0 +1,485 @@
+/**
+ * CB TRENDZ — Authoritative Server Master Catalog & Order Tag Codec
+ *
+ * Single source of truth used by both Vercel serverless routes (api/*) and
+ * the local Express server (server/server.js) so client prices, names, or
+ * product totals are never trusted blindly.
+ */
+'use strict';
+
+const SERVER_CATALOG = {
+  1: { id: 1, name: 'Kanchi cotton Saree', price: 1350, category: 'cotton', image: 'images/IMG_6513.jpg', images: ['images/IMG_6513.jpg', 'images/IMG_6511.jpg', 'images/IMG_6510.jpg'] },
+  2: { id: 2, name: 'Semi silk Saree', price: 850, category: 'silk', image: 'images/Teal and Gold Banarasi Saree Fold.png' },
+  3: {
+    id: 3,
+    name: 'Semi silk Saree',
+    price: 650,
+    category: 'silk',
+    image: 'images/IMG_6517_enhanced_straight.jpg',
+    images: ['images/IMG_6517_enhanced_straight.jpg', 'images/IMG_6518_enhanced_straight.jpg'],
+    colors: [
+      { id: 'green', name: 'Olive Green', hex: '#7A8C18', borderHex: '#0892A5', image: 'images/IMG_6517_enhanced_straight.jpg', images: ['images/IMG_6517_enhanced_straight.jpg', 'images/IMG_6518_enhanced_straight.jpg'] },
+      { id: 'yellow', name: 'Mustard Yellow', hex: '#E5A510', borderHex: '#B2184B', image: 'images/IMG_6514_enhanced_straight.jpg', images: ['images/IMG_6514_enhanced_straight.jpg', 'images/IMG_6515_enhanced_straight.jpg', 'images/IMG_6516_enhanced_straight.jpg'] }
+    ]
+  },
+  4: {
+    id: 4,
+    name: 'Daily wear Georgette Saree',
+    price: 550,
+    category: 'party',
+    image: 'images/IMG_6523_enhanced_straight.jpg',
+    images: ['images/IMG_6523_enhanced_straight.jpg', 'images/IMG_6524_enhanced_straight.jpg'],
+    colors: [
+      { id: 'yellow', name: 'Mustard Yellow', label: 'Yellow', hex: '#C99A1C', borderHex: '#D4AF70', image: 'images/IMG_6523_enhanced_straight.jpg', images: ['images/IMG_6523_enhanced_straight.jpg', 'images/IMG_6524_enhanced_straight.jpg'] },
+      { id: 'red', name: 'Festive Red', label: 'Red', hex: '#A7171C', borderHex: '#D4AF70', image: 'images/IMG_6525_enhanced_straight.jpg', images: ['images/IMG_6525_enhanced_straight.jpg', 'images/IMG_6526_enhanced_straight.jpg'] },
+      { id: 'pink', name: 'Coral Pink', label: 'Pink', hex: '#E65D65', borderHex: '#D4AF70', image: 'images/IMG_6527_enhanced_straight.jpg', images: ['images/IMG_6527_enhanced_straight.jpg', 'images/IMG_6528_enhanced_straight.jpg'] },
+      { id: 'violet', name: 'Royal Violet', label: 'Violet', hex: '#3E2468', borderHex: '#D4AF70', image: 'images/IMG_6529_enhanced_straight.jpg', images: ['images/IMG_6529_enhanced_straight.jpg', 'images/IMG_6530_enhanced_straight.jpg'] },
+      { id: 'blue', name: 'Royal Blue', label: 'Blue', hex: '#162866', borderHex: '#D4AF70', image: 'images/IMG_6531_enhanced_straight.jpg', images: ['images/IMG_6531_enhanced_straight.jpg', 'images/IMG_6532_enhanced_straight.jpg'] }
+    ]
+  },
+  5: {
+    id: 5,
+    name: 'Moonga Silk Saree',
+    price: 1150,
+    category: 'designer',
+    image: 'images/IMG_6535_enhanced_straight.jpg',
+    images: ['images/IMG_6535_enhanced_straight.jpg', 'images/IMG_6536_enhanced_straight.jpg'],
+    colors: [
+      { id: 'sage_green', name: 'Sage Green', label: 'Sage Green', hex: '#8FA88B', borderHex: '#4B6347', image: 'images/IMG_6535_enhanced_straight.jpg', images: ['images/IMG_6535_enhanced_straight.jpg', 'images/IMG_6536_enhanced_straight.jpg'] },
+      { id: 'lite_green', name: 'Lite Green', label: 'Lite Green', hex: '#9EC264', borderHex: '#5B8023', image: 'images/IMG_6538_enhanced_straight.jpg', images: ['images/IMG_6538_enhanced_straight.jpg', 'images/IMG_6539_enhanced_straight.jpg'] },
+      { id: 'lite_violet', name: 'Lite Violet', label: 'Lite Violet', hex: '#A48EB6', borderHex: '#5E4970', image: 'images/IMG_6542_enhanced_straight.jpg', images: ['images/IMG_6542_enhanced_straight.jpg', 'images/IMG_6543_enhanced_straight.jpg'] }
+    ]
+  },
+  6: { id: 6, name: 'Linen silk Saree', price: 799, category: 'silk', image: 'images/image.png_1dbc01cd_2K.jpg' },
+  7: {
+    id: 7,
+    name: 'Shimmer linen Saree',
+    price: 799,
+    category: 'party',
+    image: 'images/IMG_6544_enhanced_straight.jpg',
+    images: ['images/IMG_6544_enhanced_straight.jpg', 'images/IMG_6545_enhanced_straight.jpg'],
+    colors: [
+      { id: 'pink', name: 'Blush Pink', label: 'Pink', hex: '#D88CA3', borderHex: '#9A4B62', image: 'images/IMG_6544_enhanced_straight.jpg', images: ['images/IMG_6544_enhanced_straight.jpg', 'images/IMG_6545_enhanced_straight.jpg'] },
+      { id: 'brown', name: 'Terracotta Brown', label: 'Brown', hex: '#9B5738', borderHex: '#5C2B14', image: 'images/IMG_6547_enhanced_straight.jpg', images: ['images/IMG_6547_enhanced_straight.jpg', 'images/IMG_6548_enhanced_straight.jpg'] },
+      { id: 'orange', name: 'Lite Orange', label: 'Lite Orange', hex: '#E58C46', borderHex: '#A05118', image: 'images/IMG_6549_enhanced_straight.jpg', images: ['images/IMG_6549_enhanced_straight.jpg', 'images/IMG_6550_enhanced_straight.jpg'] },
+      { id: 'green', name: 'Meadow Green', label: 'Green', hex: '#3E8E41', borderHex: '#1F5C22', image: 'images/IMG_6551_enhanced_straight.jpg', images: ['images/IMG_6551_enhanced_straight.jpg', 'images/IMG_6552_enhanced_straight.jpg', 'images/IMG_6553_enhanced_straight.jpg', 'images/IMG_6554_enhanced_straight.jpg'] }
+    ]
+  },
+  8: { id: 8, name: 'Cotton Saree', price: 499, category: 'cotton', image: 'images/image.png_f03ac051_2K.jpg' },
+  9: {
+    id: 9,
+    name: 'Cotton Saree',
+    price: 1,
+    category: 'cotton',
+    image: 'images/IMG_6555_enhanced_straight.jpg',
+    images: ['images/IMG_6555_enhanced_straight.jpg'],
+    selectedColor: 'brown',
+    colors: [
+      { id: 'brown', name: 'Terracotta Brown', label: 'Brown', hex: '#8B4513', borderHex: '#D4AF70', image: 'images/IMG_6555_enhanced_straight.jpg', images: ['images/IMG_6555_enhanced_straight.jpg'] },
+      { id: 'green', name: 'Emerald Green', label: 'Green', hex: '#1E7E34', borderHex: '#D4AF70', image: 'images/IMG_6557_enhanced_straight.jpg', images: ['images/IMG_6557_enhanced_straight.jpg', 'images/IMG_6558_enhanced_straight.jpg'] }
+    ]
+  },
+  10: {
+    id: 10,
+    name: 'Net designer saree',
+    price: 2149,
+    category: 'designer',
+    image: 'images/IMG_6519_enhanced_straight.jpg',
+    images: ['images/IMG_6519_enhanced_straight.jpg', 'images/IMG_6520_enhanced_straight.jpg'],
+    colors: [
+      { id: 'green', name: 'Emerald Green', label: 'Green', hex: '#1B5E3C', borderHex: '#D4AF70', image: 'images/IMG_6519_enhanced_straight.jpg', images: ['images/IMG_6519_enhanced_straight.jpg', 'images/IMG_6520_enhanced_straight.jpg'] },
+      { id: 'red', name: 'Ruby Red', label: 'Red', hex: '#9B111E', borderHex: '#D4AF70', image: 'images/IMG_6521_enhanced_straight.jpg', images: ['images/IMG_6521_enhanced_straight.jpg', 'images/IMG_6522_enhanced_straight.jpg'] }
+    ]
+  },
+  11: {
+    id: 11,
+    name: 'Designer chiffon saree',
+    price: 1249,
+    category: 'designer',
+    image: 'images/IMG_6559_enhanced_straight.jpg',
+    images: ['images/IMG_6559_enhanced_straight.jpg', 'images/IMG_6560_enhanced_straight.jpg'],
+    colors: [
+      { id: 'wine', name: 'Wine Maroon', label: 'Wine', hex: '#4A1521', borderHex: '#D4AF70', image: 'images/IMG_6559_enhanced_straight.jpg', images: ['images/IMG_6559_enhanced_straight.jpg', 'images/IMG_6560_enhanced_straight.jpg'] },
+      { id: 'pink', name: 'Rose Pink', label: 'Pink', hex: '#D96B87', borderHex: '#D4AF70', image: 'images/IMG_6561_enhanced_straight.jpg', images: ['images/IMG_6561_enhanced_straight.jpg', 'images/IMG_6562_enhanced_straight.jpg'] },
+      { id: 'violet', name: 'Soft Violet', label: 'Violet', hex: '#9B7EAA', borderHex: '#D4AF70', image: 'images/IMG_6563_enhanced_straight.jpg', images: ['images/IMG_6563_enhanced_straight.jpg', 'images/IMG_6564_enhanced_straight.jpg'] },
+      { id: 'white', name: 'Pristine White', label: 'White', hex: '#F7F5F0', borderHex: '#C5BCAB', image: 'images/IMG_6565_enhanced_straight.jpg', images: ['images/IMG_6565_enhanced_straight.jpg', 'images/IMG_6566_enhanced_straight.jpg'] },
+      { id: 'red', name: 'Cherry Red', label: 'Red', hex: '#A61732', borderHex: '#D4AF70', image: 'images/IMG_6568_enhanced_straight.jpg', images: ['images/IMG_6568_enhanced_straight.jpg', 'images/IMG_6569_enhanced_straight.jpg'] }
+    ]
+  },
+  12: {
+    id: 12,
+    name: 'Celebrity inspired cotton saree',
+    price: 1059,
+    category: 'cotton',
+    image: 'images/IMG_6570_enhanced_straight.jpg',
+    images: ['images/IMG_6570_enhanced_straight.jpg', 'images/IMG_6571_enhanced_straight.jpg'],
+    colors: [
+      { id: 'violet', name: 'Royal Violet', label: 'Violet', hex: '#4B174A', borderHex: '#D4AF70', image: 'images/IMG_6570_enhanced_straight.jpg', images: ['images/IMG_6570_enhanced_straight.jpg', 'images/IMG_6571_enhanced_straight.jpg'] },
+      { id: 'black', name: 'Jet Black', label: 'Black', hex: '#1A1A1A', borderHex: '#D4AF70', image: 'images/IMG_6573_enhanced_straight.jpg', images: ['images/IMG_6573_enhanced_straight.jpg', 'images/IMG_6572_enhanced_straight.jpg'] },
+      { id: 'red', name: 'Crimson Red', label: 'Red', hex: '#99141D', borderHex: '#D4AF70', image: 'images/IMG_6574_enhanced_straight.jpg', images: ['images/IMG_6574_enhanced_straight.jpg', 'images/IMG_6575_enhanced_straight.jpg'] },
+      { id: 'blue', name: 'Sapphire Blue', label: 'Blue', hex: '#1557A8', borderHex: '#D4AF70', image: 'images/IMG_6576_enhanced_straight.jpg', images: ['images/IMG_6576_enhanced_straight.jpg', 'images/IMG_6577_enhanced_straight.jpg'] },
+      { id: 'yellow_green', name: 'Light Yellow with Green', label: 'Yellow-Green', hex: '#709E18', borderHex: '#E6CF42', image: 'images/IMG_6579_enhanced_straight.jpg', images: ['images/IMG_6579_enhanced_straight.jpg', 'images/IMG_6578_enhanced_straight.jpg'] },
+      { id: 'yellow_violet', name: 'Light Yellow with Violet', label: 'Yellow-Violet', hex: '#6A1E5C', borderHex: '#A89E18', image: 'images/IMG_6580_enhanced_straight.jpg', images: ['images/IMG_6580_enhanced_straight.jpg', 'images/IMG_6581_enhanced_straight.jpg'] }
+    ]
+  },
+  13: {
+    id: 13,
+    name: 'Kalyani cotton saree',
+    price: 1050,
+    category: 'cotton',
+    image: 'images/IMG_6584_enhanced_straight.jpg',
+    images: ['images/IMG_6584_enhanced_straight.jpg', 'images/IMG_6585_enhanced_straight.jpg'],
+    colors: [
+      { id: 'green_black', name: 'Parrot Green with Black', label: 'Green & Black', hex: '#8CA818', borderHex: '#1A1A1A', image: 'images/IMG_6584_enhanced_straight.jpg', images: ['images/IMG_6584_enhanced_straight.jpg', 'images/IMG_6585_enhanced_straight.jpg'] },
+      { id: 'orange_red', name: 'Mustard Orange with Red', label: 'Red & Orange', hex: '#E5A012', borderHex: '#C2185B', image: 'images/IMG_6586_enhanced_straight.jpg', images: ['images/IMG_6586_enhanced_straight.jpg', 'images/IMG_6587_enhanced_straight.jpg'] },
+      { id: 'blue_black', name: 'Jet Black with Royal Blue', label: 'Blue & Black', hex: '#1A1A1A', borderHex: '#1976D2', image: 'images/IMG_6588_enhanced_straight.jpg', images: ['images/IMG_6588_enhanced_straight.jpg', 'images/IMG_6589_enhanced_straight.jpg'] }
+    ]
+  },
+  14: {
+    id: 14,
+    name: 'Royal Kanjivaram Brocade Silk Saree',
+    price: 1299,
+    category: 'wedding',
+    image: 'images/IMG_6488_enhanced_straight.jpg',
+    images: ['images/IMG_6488_enhanced_straight.jpg'],
+    colors: [
+      { id: 'magenta', name: 'Royal Magenta', label: 'Magenta', hex: '#8E1658', borderHex: '#D4AF70', image: 'images/IMG_6488_enhanced_straight.jpg', images: ['images/IMG_6488_enhanced_straight.jpg'] },
+      { id: 'red', name: 'Crimson Red', label: 'Red', hex: '#B31828', borderHex: '#D4AF70', image: 'images/IMG_6489_enhanced_straight.jpg', images: ['images/IMG_6489_enhanced_straight.jpg', 'images/IMG_6490_enhanced_straight.jpg'] },
+      { id: 'green_border', name: 'Copper with Mint Green Border', label: 'Light Green Border', hex: '#6B2337', borderHex: '#38B29C', image: 'images/IMG_6491_enhanced_straight.jpg', images: ['images/IMG_6491_enhanced_straight.jpg', 'images/IMG_6492_enhanced_straight.jpg'] }
+    ]
+  },
+  15: {
+    id: 15,
+    name: 'Soft silk saree',
+    price: 3499,
+    category: 'silk',
+    image: 'images/IMG_6493_enhanced_straight.jpg',
+    images: ['images/IMG_6493_enhanced_straight.jpg', 'images/IMG_6494_enhanced_straight.jpg'],
+    colors: [
+      { id: 'red_mint', name: 'Crimson Red with Mint Border', label: 'Red & Mint', hex: '#B31828', borderHex: '#4CB8A5', image: 'images/IMG_6493_enhanced_straight.jpg', images: ['images/IMG_6493_enhanced_straight.jpg', 'images/IMG_6494_enhanced_straight.jpg'] },
+      { id: 'lite_green', name: 'Emerald Green with Maroon Border', label: 'Lite Green', hex: '#1D7A56', borderHex: '#8B1E2D', image: 'images/IMG_6495_enhanced_straight.jpg', images: ['images/IMG_6495_enhanced_straight.jpg', 'images/IMG_6496_enhanced_straight.jpg'] }
+    ]
+  },
+  16: {
+    id: 16,
+    name: 'Soft silk saree',
+    price: 3499,
+    category: 'silk',
+    image: 'images/IMG_6498_enhanced_straight.jpg',
+    images: ['images/IMG_6498_enhanced_straight.jpg', 'images/IMG_6497_enhanced_straight.jpg'],
+    colors: [
+      { id: 'violet_green', name: 'Royal Violet with Sea Green Border', label: 'Violet & Green', hex: '#3E1854', borderHex: '#2BAE92', image: 'images/IMG_6498_enhanced_straight.jpg', images: ['images/IMG_6498_enhanced_straight.jpg', 'images/IMG_6497_enhanced_straight.jpg'] },
+      { id: 'yellow_maroon', name: 'Mustard Yellow with Maroon Border', label: 'Yellow', hex: '#DCA212', borderHex: '#7E1628', image: 'images/IMG_6499_enhanced_straight.jpg', images: ['images/IMG_6499_enhanced_straight.jpg', 'images/IMG_6500_enhanced_straight.jpg'] }
+    ]
+  },
+  17: {
+    id: 17,
+    name: 'Soft silk saree',
+    price: 3499,
+    category: 'silk',
+    image: 'images/IMG_6502_enhanced_straight.jpg',
+    images: ['images/IMG_6502_enhanced_straight.jpg', 'images/IMG_6505_enhanced_straight.jpg', 'images/IMG_6506_enhanced_straight.jpg'],
+    colors: [
+      { id: 'mustard_purple', name: 'Mustard Yellow with Royal Purple Border', label: 'Mustard & Purple', hex: '#C59A1A', borderHex: '#4A1D65', image: 'images/IMG_6502_enhanced_straight.jpg', images: ['images/IMG_6502_enhanced_straight.jpg', 'images/IMG_6505_enhanced_straight.jpg', 'images/IMG_6506_enhanced_straight.jpg'] }
+    ]
+  },
+  18: {
+    id: 18,
+    name: 'Semi silk saree',
+    price: 1050,
+    category: 'silk',
+    image: 'images/IMG_6507_enhanced_straight.jpg',
+    images: ['images/IMG_6507_enhanced_straight.jpg', 'images/IMG_6508_enhanced_straight.jpg'],
+    colors: [
+      { id: 'rani_pink', name: 'Rani Pink with Copper & Green Border', label: 'Rani Pink', hex: '#D81B60', borderHex: '#B87333', image: 'images/IMG_6507_enhanced_straight.jpg', images: ['images/IMG_6507_enhanced_straight.jpg', 'images/IMG_6508_enhanced_straight.jpg'] }
+    ]
+  },
+  19: {
+    id: 19,
+    name: 'Semi modal silk saree',
+    price: 1100,
+    category: 'party',
+    image: 'images/IMG_6483.jpg',
+    images: ['images/IMG_6483.jpg', 'images/IMG_6484.jpg'],
+    colors: [
+      { id: 'black', name: 'Jet Black with Gold Mirror Border', label: 'Black', hex: '#181818', borderHex: '#D4AF70', image: 'images/IMG_6483.jpg', images: ['images/IMG_6483.jpg', 'images/IMG_6484.jpg'] }
+    ]
+  },
+  20: {
+    id: 20,
+    name: 'Crush chiffon saree',
+    price: 750,
+    category: 'party',
+    image: 'images/IMG_6477.jpg',
+    images: ['images/IMG_6477.jpg'],
+    colors: [
+      { id: 'mauve', name: 'Mauve Rose', label: 'Mauve', hex: '#B85278', borderHex: '#D4AF70', image: 'images/IMG_6477.jpg', images: ['images/IMG_6477.jpg'] },
+      { id: 'yellow', name: 'Mustard Yellow', label: 'Yellow', hex: '#D4B826', borderHex: '#D4AF70', image: 'images/IMG_6479.jpg', images: ['images/IMG_6479.jpg'] },
+      { id: 'sky_blue', name: 'Sky Blue', label: 'Sky Blue', hex: '#5B9BB0', borderHex: '#D4AF70', image: 'images/IMG_6480.jpg', images: ['images/IMG_6480.jpg'] },
+      { id: 'violet', name: 'Royal Violet', label: 'Violet', hex: '#4A1E5C', borderHex: '#D4AF70', image: 'images/IMG_6481.jpg', images: ['images/IMG_6481.jpg', 'images/IMG_6482.jpg'] }
+    ]
+  },
+  21: {
+    id: 21,
+    name: 'Semi silk saree',
+    price: 850,
+    category: 'silk',
+    image: 'images/IMG_6475.jpg',
+    images: ['images/IMG_6475.jpg', 'images/IMG_6474.jpg', 'images/IMG_6476.jpg'],
+    colors: [
+      { id: 'purple', name: 'Royal Purple with Golden Zari', label: 'Purple', hex: '#4B2163', borderHex: '#D4AF70', image: 'images/IMG_6475.jpg', images: ['images/IMG_6475.jpg', 'images/IMG_6474.jpg', 'images/IMG_6476.jpg'] },
+      { id: 'pink', name: 'Rani Pink with Golden Zari', label: 'Pink', hex: '#B82860', borderHex: '#D4AF70', image: 'images/IMG_6472.jpg', images: ['images/IMG_6472.jpg', 'images/IMG_6473.jpg'] }
+    ]
+  },
+  22: {
+    id: 22,
+    name: 'Semi banarasi saree',
+    price: 1100,
+    category: 'silk',
+    image: 'images/IMG_6467.jpg',
+    images: ['images/IMG_6467.jpg', 'images/image.jpg'],
+    colors: [
+      { id: 'royal_blue', name: 'Royal Blue with Turquoise Cyan Border', label: 'Royal Blue', hex: '#183884', borderHex: '#18A2B8', image: 'images/IMG_6467.jpg', images: ['images/IMG_6467.jpg', 'images/image.jpg'] }
+    ]
+  },
+  23: {
+    id: 23,
+    name: 'Golden soft tissue saree',
+    price: 850,
+    category: 'silk',
+    image: 'images/IMG_6471.jpg',
+    images: ['images/IMG_6471.jpg', 'images/IMG_6470.jpg'],
+    colors: [
+      { id: 'gold', name: 'Metallic Champagne Gold', label: 'Gold', hex: '#D4AF37', borderHex: '#E6CA65', image: 'images/IMG_6471.jpg', images: ['images/IMG_6471.jpg', 'images/IMG_6470.jpg'] }
+    ]
+  },
+  24: {
+    id: 24,
+    name: 'Bridal tissue pure silk saree',
+    price: 4499,
+    category: 'silk',
+    image: 'images/IMG_6485.jpg',
+    images: ['images/IMG_6485.jpg', 'images/IMG_6486.jpg'],
+    colors: [
+      { id: 'gold_purple', name: 'Champagne Gold with Royal Purple Border', label: 'Gold & Purple', hex: '#D1C27D', borderHex: '#521469', image: 'images/IMG_6485.jpg', images: ['images/IMG_6485.jpg', 'images/IMG_6486.jpg'] }
+    ]
+  }
+};
+
+function getAllowedImagesForProduct(product) {
+  const allowed = new Set();
+  if (!product) return allowed;
+  if (product.image) allowed.add(product.image);
+  if (Array.isArray(product.images)) product.images.forEach(img => allowed.add(img));
+  if (Array.isArray(product.colors)) {
+    product.colors.forEach(c => {
+      if (c.image) allowed.add(c.image);
+      if (Array.isArray(c.images)) c.images.forEach(img => allowed.add(img));
+    });
+  }
+  return allowed;
+}
+
+function resolveCatalogImage(product, requestedImage) {
+  if (!product) return 'images/IMG_6555_enhanced_straight.jpg';
+  const candidate = String(requestedImage || '').trim();
+  const allowed = getAllowedImagesForProduct(product);
+  if (candidate && allowed.has(candidate)) {
+    return candidate;
+  }
+  return product.image;
+}
+
+/**
+ * Computes delivery charge on server side (currently Free Pan-India Delivery = 0).
+ */
+function calculateDeliveryCharge(/* subtotalInINR */) {
+  return 0;
+}
+
+/**
+ * Strictly validates cart items against SERVER_CATALOG and computes authoritative totals.
+ */
+function verifyCartItems(items) {
+  if (!items || !Array.isArray(items) || items.length === 0) {
+    throw new Error('Shopping cart is empty.');
+  }
+
+  let subtotalInINR = 0;
+  const verifiedItems = items.map(item => {
+    const product = SERVER_CATALOG[item.id];
+    if (!product) {
+      throw new Error(`Product with ID ${item.id} does not exist in catalog.`);
+    }
+    const qty = Math.max(1, parseInt(item.quantity, 10) || 1);
+    const itemTotal = product.price * qty;
+    subtotalInINR += itemTotal;
+    const verifiedImage = resolveCatalogImage(product, item.image);
+
+    return {
+      id: product.id,
+      name: product.name,
+      price: product.price,
+      quantity: qty,
+      itemTotal,
+      image: verifiedImage
+    };
+  });
+
+  const deliveryCharge = calculateDeliveryCharge(subtotalInINR);
+  const totalInINR = subtotalInINR + deliveryCharge;
+
+  return {
+    verifiedItems,
+    subtotalInINR,
+    deliveryCharge,
+    totalInINR,
+    totalInPaise: totalInINR * 100
+  };
+}
+
+function safeJsonTag(obj, maxLen = 250) {
+  const str = JSON.stringify(obj);
+  if (str.length <= maxLen) return str;
+  const trimmed = { ...obj };
+  for (const key of Object.keys(trimmed)) {
+    if (typeof trimmed[key] === 'string' && trimmed[key].length > 80) {
+      trimmed[key] = trimmed[key].slice(0, 80);
+      const retry = JSON.stringify(trimmed);
+      if (retry.length <= maxLen) return retry;
+    }
+  }
+  return JSON.stringify(trimmed).slice(0, maxLen);
+}
+
+/**
+ * Packs trusted verified items & customer/delivery metadata into <= 8 Cashfree order_tags keys
+ * (Cashfree limits order_tags to <= 10 keys, max 256 chars per value).
+ */
+function buildCashfreeOrderTags(verifiedItems, customer, deliveryCharge, orderCreatedAt) {
+  const packedEntries = verifiedItems.map(it => `${it.id}~${it.quantity}~${it.image}`);
+  const chunks = [];
+  let current = '';
+  for (const entry of packedEntries) {
+    const candidate = current ? `${current};${entry}` : entry;
+    if (candidate.length <= 250) {
+      current = candidate;
+    } else {
+      if (current) chunks.push(current);
+      current = entry.slice(0, 250);
+    }
+  }
+  if (current) chunks.push(current);
+
+  const itemsSummary = verifiedItems
+    .map(it => `${it.name} (x${it.quantity} - Rs.${it.itemTotal})`)
+    .join(', ')
+    .slice(0, 250);
+
+  const cust = customer || {};
+  const cleanPhone = String(cust.phone || '').replace(/\D/g, '').slice(-10);
+
+  const tags = {
+    items_1: (chunks[0] || '').slice(0, 250),
+    items_summary: itemsSummary || 'CB Trendz Saree',
+    photo_path: String((verifiedItems[0] && verifiedItems[0].image) || 'images/IMG_6555_enhanced_straight.jpg').slice(0, 250),
+    cust_meta: safeJsonTag({
+      n: String(cust.name || 'Valued Customer').trim().slice(0, 80),
+      p: cleanPhone,
+      e: String(cust.email || '').trim().slice(0, 90)
+    }),
+    addr_meta: safeJsonTag({
+      a: String(cust.address || 'N/A').trim().slice(0, 120),
+      c: String(cust.city || '').trim().slice(0, 40),
+      s: String(cust.state || '').trim().slice(0, 40),
+      z: String(cust.pincode || '').trim().slice(0, 10),
+      d: Number(deliveryCharge || 0)
+    }),
+    order_ts: String(orderCreatedAt || new Date().toISOString()).slice(0, 40)
+  };
+
+  if (chunks[1]) {
+    tags.items_2 = chunks[1].slice(0, 250);
+  }
+  return tags;
+}
+
+function tryParseJson(str) {
+  if (!str || typeof str !== 'string') return null;
+  try {
+    return JSON.parse(str);
+  } catch (_) {
+    return null;
+  }
+}
+
+/**
+ * Reconstructs trusted multi-item order details & customer metadata from Cashfree order_tags
+ * using SERVER_CATALOG as the authority for product names & prices.
+ */
+function reconstructOrderFromCashfree(orderData = {}) {
+  const tags = orderData.order_tags || {};
+  const cfCust = orderData.customer_details || {};
+
+  const rawItemsStr = [tags.items_1, tags.items_2].filter(Boolean).join(';');
+  const items = [];
+
+  if (rawItemsStr) {
+    for (const part of rawItemsStr.split(';')) {
+      const [idStr, qtyStr, imgPath] = part.split('~');
+      const id = parseInt(idStr, 10);
+      const product = SERVER_CATALOG[id];
+      if (!product) continue;
+      const quantity = Math.max(1, parseInt(qtyStr, 10) || 1);
+      const image = resolveCatalogImage(product, imgPath);
+      items.push({
+        id: product.id,
+        name: product.name,
+        price: product.price,
+        quantity,
+        itemTotal: product.price * quantity,
+        image
+      });
+    }
+  }
+
+  const custMeta = tryParseJson(tags.cust_meta) || {};
+  const addrMeta = tryParseJson(tags.addr_meta) || {};
+
+  const subtotalInINR = items.reduce((sum, it) => sum + it.itemTotal, 0);
+  const deliveryCharge = typeof addrMeta.d === 'number'
+    ? addrMeta.d
+    : calculateDeliveryCharge(subtotalInINR);
+  const trustedTotalInINR = items.length > 0 ? (subtotalInINR + deliveryCharge) : null;
+
+  const rawEmail = custMeta.e || tags.cust_email || cfCust.customer_email || '';
+  const cleanEmail = rawEmail && !String(rawEmail).endsWith('@cbtrendz.com') ? rawEmail : '';
+
+  const customer = {
+    name: custMeta.n || tags.cust_name || cfCust.customer_name || 'Customer',
+    phone: custMeta.p || tags.cust_phone || cfCust.customer_phone || '',
+    email: cleanEmail,
+    address: addrMeta.a || tags.cust_address || 'N/A',
+    city: addrMeta.c || tags.cust_city || '',
+    state: addrMeta.s || tags.cust_state || '',
+    pincode: addrMeta.z || tags.cust_pin || ''
+  };
+
+  return {
+    items,
+    subtotalInINR: items.length > 0 ? subtotalInINR : Number(orderData.order_amount || 0),
+    deliveryCharge,
+    trustedTotalInINR,
+    customer,
+    orderCreatedAt: tags.order_ts || orderData.created_at || null
+  };
+}
+
+module.exports = {
+  SERVER_CATALOG,
+  verifyCartItems,
+  resolveCatalogImage,
+  calculateDeliveryCharge,
+  buildCashfreeOrderTags,
+  reconstructOrderFromCashfree
+};

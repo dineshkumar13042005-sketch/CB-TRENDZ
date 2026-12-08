@@ -181,12 +181,15 @@
         }
 
         let cust = (data.order && data.order.customer) || (matchingPending && matchingPending.customer) || {};
-        if (!cust.name && (tags.cust_name || cfCust.customer_name)) {
+        if (!cust.name && (tags.cust_name || cfCust.customer_name || tags.cust_meta)) {
           cust = {
             name: tags.cust_name || cfCust.customer_name || 'Customer',
             phone: tags.cust_phone || cfCust.customer_phone || '',
             email: tags.cust_email || cfCust.customer_email || '',
-            address: tags.cust_address || ''
+            address: tags.cust_address || '',
+            city: tags.cust_city || '',
+            state: tags.cust_state || '',
+            pincode: tags.cust_pin || ''
           };
         }
 
@@ -271,14 +274,14 @@
 
         const noticeParts = [];
         if (emailSentAutomatically) {
-          noticeParts.push(`📧 <strong>Order Email Sent:</strong> Confirmation with saree photo sent to <strong>${emailStatus.notifyEmail || 'cbtrendzofficial@gmail.com'}</strong>${cust.email ? ' &amp; ' + cust.email : ''}.`);
+          noticeParts.push(`📧 <strong>Order Alert Sent to Store:</strong> Order details &amp; saree photo delivered to <strong>${emailStatus.notifyEmail || 'cbtrendzofficial@gmail.com'}</strong>.`);
         }
         if (waSentAutomatically) {
           noticeParts.push(`✅ <strong>WhatsApp Sent Automatically:</strong> Order details &amp; saree photo sent to CB TRENDZ WhatsApp.`);
         }
         const waNoticeText = noticeParts.length > 0
           ? noticeParts.join('<br/>')
-          : `📲 Payment verified! Use the buttons below to send your order details &amp; saree photo via Email or WhatsApp.`;
+          : `📲 Payment verified! Use the buttons below to share your order details &amp; saree photo via Email or WhatsApp.`;
 
         try {
           localStorage.removeItem('cbtrendz_cart');
@@ -312,7 +315,7 @@
                 <div style="grid-column: 1 / -1;">
                   <span>DELIVERY ADDRESS</span>
                   <p style="margin:0; font-size:0.85rem; color:#443F44;">
-                    ${cust.name || ''} (${cust.phone || ''}) — ${cust.address}${cust.city ? ', ' + cust.city : ''}${cust.pincode ? ' - ' + cust.pincode : ''}
+                    ${cust.name || ''} (${cust.phone || ''}) — ${cust.address}${cust.city ? ', ' + cust.city : ''}${cust.state ? ', ' + cust.state : ''}${cust.pincode ? ' - ' + cust.pincode : ''}
                   </p>
                 </div>
               ` : ''}

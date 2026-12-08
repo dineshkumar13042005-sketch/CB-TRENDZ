@@ -2033,6 +2033,7 @@ async function goToPaymentStep() {
   const phoneEl = document.getElementById('cust-phone');
   const addressEl = document.getElementById('cust-address');
   const cityEl = document.getElementById('cust-city');
+  const stateEl = document.getElementById('cust-state');
   const pincodeEl = document.getElementById('cust-pincode');
   const emailEl = document.getElementById('cust-email');
 
@@ -2041,6 +2042,7 @@ async function goToPaymentStep() {
   const email = emailEl?.value.trim() || '';
   const address = addressEl?.value.trim();
   let city = cityEl?.value.trim();
+  const state = stateEl?.value.trim() || '';
   let pincode = pincodeEl?.value.trim();
 
   if (!name) {
@@ -2084,6 +2086,12 @@ async function goToPaymentStep() {
     return;
   }
 
+  if (stateEl && !state) {
+    showToast('Please enter your state');
+    stateEl.focus();
+    return;
+  }
+
   const pinDigits = pincode ? pincode.replace(/\D/g, '') : '';
   if (!pinDigits || pinDigits.length !== 6) {
     showToast('Please enter a valid 6-digit pincode');
@@ -2098,6 +2106,7 @@ async function goToPaymentStep() {
     email,
     address,
     city,
+    state,
     pincode: pinDigits
   };
 
