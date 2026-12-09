@@ -165,8 +165,15 @@
         }
       }
 
+      function safeParseTagJson(val) {
+        if (!val || typeof val !== 'string') return {};
+        try { return JSON.parse(val); } catch (e) { return {}; }
+      }
+
       function resolveOrderDetails(data, pending) {
         const tags = data.order_tags || {};
+        const custMeta = safeParseTagJson(tags.cust_meta);
+        const addrMeta = safeParseTagJson(tags.addr_meta);
         const cfCust = data.customer_details || {};
         const matchingPending = (pending && (!pending.orderId || pending.orderId === data.orderId)) ? pending : null;
 
@@ -183,13 +190,13 @@
         let cust = (data.order && data.order.customer) || (matchingPending && matchingPending.customer) || {};
         if (!cust.name && (tags.cust_name || cfCust.customer_name || tags.cust_meta)) {
           cust = {
-            name: tags.cust_name || cfCust.customer_name || 'Customer',
-            phone: tags.cust_phone || cfCust.customer_phone || '',
-            email: tags.cust_email || cfCust.customer_email || '',
-            address: tags.cust_address || '',
-            city: tags.cust_city || '',
-            state: tags.cust_state || '',
-            pincode: tags.cust_pin || ''
+            name: custMeta.n || tags.cust_name || cfCust.customer_name || 'Customer',
+            phone: custMeta.p || tags.cust_phone || cfCust.customer_phone || '',
+            email: custMeta.e || tags.cust_email || cfCust.customer_email || '',
+            address: addrMeta.a || tags.cust_address || '',
+            city: addrMeta.c || tags.cust_city || '',
+            state: addrMeta.s || tags.cust_state || '',
+            pincode: addrMeta.z || tags.cust_pin || ''
           };
         }
 
@@ -211,7 +218,7 @@
           ].filter(Boolean).join('\n');
         }).join('\n\n');
 
-        const addressLine = [cust.address, cust.city, cust.pincode].filter(Boolean).join(', ');
+        const addressLine = [cust.address, cust.city, cust.state, cust.pincode].filter(Boolean).join(', ');
 
         const msg = [
           `🛍️ *CONFIRMED SAREE ORDER — CB TRENDZ*`,
@@ -242,7 +249,7 @@
           ].filter(Boolean).join('\n');
         }).join('\n\n');
 
-        const addressLine = [cust.address, cust.city, cust.pincode].filter(Boolean).join(', ');
+        const addressLine = [cust.address, cust.city, cust.state, cust.pincode].filter(Boolean).join(', ');
         const subject = `Confirmed Saree Order #${data.orderId} - CB TRENDZ`;
         const body = [
           `CONFIRMED SAREE ORDER - CB TRENDZ`,
@@ -274,7 +281,9 @@
 
         const noticeParts = [];
         if (emailSentAutomatically) {
-          noticeParts.push(`📧 <strong>Order Alert Sent to Store:</strong> Order details &amp; saree photo delivered to <strong>${emailStatus.notifyEmail || 'cbtrendzofficial@gmail.com'}</strong>.`);
+          noticeParts.push(`📧 <strong>Order Alert Sent to Store:</strong> Complete saree details, saree photo &amp; customer address sent automatically to <strong>${emailStatus.notifyEmail || 'cbtrendzofficial@gmail.com'}</strong>.`);
+        } else if (emailStatus && emailStatus.configured === false) {
+          noticeParts.push(`⚠️ <strong>Auto-Email Setup Pending:</strong> Set <code>GMAIL_USER</code> &amp; <code>GMAIL_APP_PASSWORD</code> in server environment variables so order emails auto-send to <strong>cbtrendzofficial@gmail.com</strong> without clicking.`);
         }
         if (waSentAutomatically) {
           noticeParts.push(`✅ <strong>WhatsApp Sent Automatically:</strong> Order details &amp; saree photo sent to CB TRENDZ WhatsApp.`);
