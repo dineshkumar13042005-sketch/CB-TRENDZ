@@ -338,23 +338,17 @@ function verifyCartItems(items) {
   };
 }
 
-function safeJsonTag(obj, maxLen = 250) {
-  const str = JSON.stringify(obj);
-  if (str.length <= maxLen) return str;
-  const trimmed = { ...obj };
-  for (const key of Object.keys(trimmed)) {
-    if (typeof trimmed[key] === 'string' && trimmed[key].length > 80) {
-      trimmed[key] = trimmed[key].slice(0, 80);
-      const retry = JSON.stringify(trimmed);
-      if (retry.length <= maxLen) return retry;
-    }
-  }
-  return JSON.stringify(trimmed).slice(0, maxLen);
+function sanitizeTagField(val, maxLen = 120) {
+  return String(val || '')
+    .replace(/[\r\n|{}<>"]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, maxLen);
 }
 
 /**
  * Packs trusted verified items & customer/delivery metadata into <= 8 Cashfree order_tags keys
- * (Cashfree limits order_tags to <= 10 keys, max 256 chars per value).
+ * without JSON braces or quotes (which Cashfree PG API rejects in order_tags).
  */
 function buildCashfreeOrderTags(verifiedItems, customer, deliveryCharge, orderCreatedAt) {
   const packedEntries = verifiedItems.map(it => `${it.id}~${it.quantity}~${it.image}`);
@@ -371,30 +365,27 @@ function buildCashfreeOrderTags(verifiedItems, customer, deliveryCharge, orderCr
   }
   if (current) chunks.push(current);
 
-  const itemsSummary = verifiedItems
-    .map(it => `${it.name} (x${it.quantity} - Rs.${it.itemTotal})`)
-    .join(', ')
-    .slice(0, 250);
+  const itemsSummary = sanitizeTagField(
+    verifiedItems.map(it => `${it.name} (x${it.quantity} - Rs.${it.itemTotal})`).join(', '),
+    250
+  );
 
   const cust = customer || {};
   const cleanPhone = String(cust.phone || '').replace(/\D/g, '').slice(-10);
+  const custName = sanitizeTagField(cust.name || 'Valued Customer', 70);
+  const custEmail = sanitizeTagField(cust.email || '', 80);
+  const addrText = sanitizeTagField(cust.address || 'N/A', 120);
+  const cityText = sanitizeTagField(cust.city || '', 40);
+  const stateText = sanitizeTagField(cust.state || '', 40);
+  const pinText = String(cust.pincode || '').replace(/\D/g, '').slice(0, 10);
+  const deliveryFee = Number(deliveryCharge || 0);
 
   const tags = {
     items_1: (chunks[0] || '').slice(0, 250),
     items_summary: itemsSummary || 'CB Trendz Saree',
     photo_path: String((verifiedItems[0] && verifiedItems[0].image) || 'images/IMG_6555_enhanced_straight.jpg').slice(0, 250),
-    cust_meta: safeJsonTag({
-      n: String(cust.name || 'Valued Customer').trim().slice(0, 80),
-      p: cleanPhone,
-      e: String(cust.email || '').trim().slice(0, 90)
-    }),
-    addr_meta: safeJsonTag({
-      a: String(cust.address || 'N/A').trim().slice(0, 120),
-      c: String(cust.city || '').trim().slice(0, 40),
-      s: String(cust.state || '').trim().slice(0, 40),
-      z: String(cust.pincode || '').trim().slice(0, 10),
-      d: Number(deliveryCharge || 0)
-    }),
+    cust_info: `${custName}|${cleanPhone}|${custEmail}`.slice(0, 250),
+    addr_info: `${addrText}|${cityText}|${stateText}|${pinText}|${deliveryFee}`.slice(0, 250),
     order_ts: String(orderCreatedAt || new Date().toISOString()).slice(0, 40)
   };
 
@@ -443,26 +434,29 @@ function reconstructOrderFromCashfree(orderData = {}) {
     }
   }
 
+  const custParts = typeof tags.cust_info === 'string' ? tags.cust_info.split('|') : [];
+  const addrParts = typeof tags.addr_info === 'string' ? tags.addr_info.split('|') : [];
   const custMeta = tryParseJson(tags.cust_meta) || {};
   const addrMeta = tryParseJson(tags.addr_meta) || {};
 
   const subtotalInINR = items.reduce((sum, it) => sum + it.itemTotal, 0);
-  const deliveryCharge = typeof addrMeta.d === 'number'
-    ? addrMeta.d
-    : calculateDeliveryCharge(subtotalInINR);
+  const parsedDelivery = addrParts[4] !== undefined && addrParts[4] !== ''
+    ? Number(addrParts[4])
+    : (typeof addrMeta.d === 'number' ? addrMeta.d : calculateDeliveryCharge(subtotalInINR));
+  const deliveryCharge = Number.isFinite(parsedDelivery) ? parsedDelivery : 0;
   const trustedTotalInINR = items.length > 0 ? (subtotalInINR + deliveryCharge) : null;
 
-  const rawEmail = custMeta.e || tags.cust_email || cfCust.customer_email || '';
+  const rawEmail = custParts[2] || custMeta.e || tags.cust_email || cfCust.customer_email || '';
   const cleanEmail = rawEmail && !String(rawEmail).endsWith('@cbtrendz.com') ? rawEmail : '';
 
   const customer = {
-    name: custMeta.n || tags.cust_name || cfCust.customer_name || 'Customer',
-    phone: custMeta.p || tags.cust_phone || cfCust.customer_phone || '',
+    name: custParts[0] || custMeta.n || tags.cust_name || cfCust.customer_name || 'Customer',
+    phone: custParts[1] || custMeta.p || tags.cust_phone || cfCust.customer_phone || '',
     email: cleanEmail,
-    address: addrMeta.a || tags.cust_address || 'N/A',
-    city: addrMeta.c || tags.cust_city || '',
-    state: addrMeta.s || tags.cust_state || '',
-    pincode: addrMeta.z || tags.cust_pin || ''
+    address: addrParts[0] || addrMeta.a || tags.cust_address || 'N/A',
+    city: addrParts[1] || addrMeta.c || tags.cust_city || '',
+    state: addrParts[2] || addrMeta.s || tags.cust_state || '',
+    pincode: addrParts[3] || addrMeta.z || tags.cust_pin || ''
   };
 
   return {

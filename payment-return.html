@@ -172,6 +172,8 @@
 
       function resolveOrderDetails(data, pending) {
         const tags = data.order_tags || {};
+        const custParts = typeof tags.cust_info === 'string' ? tags.cust_info.split('|') : [];
+        const addrParts = typeof tags.addr_info === 'string' ? tags.addr_info.split('|') : [];
         const custMeta = safeParseTagJson(tags.cust_meta);
         const addrMeta = safeParseTagJson(tags.addr_meta);
         const cfCust = data.customer_details || {};
@@ -188,15 +190,15 @@
         }
 
         let cust = (data.order && data.order.customer) || (matchingPending && matchingPending.customer) || {};
-        if (!cust.name && (tags.cust_name || cfCust.customer_name || tags.cust_meta)) {
+        if (!cust.name && (tags.cust_info || tags.cust_name || cfCust.customer_name || tags.cust_meta)) {
           cust = {
-            name: custMeta.n || tags.cust_name || cfCust.customer_name || 'Customer',
-            phone: custMeta.p || tags.cust_phone || cfCust.customer_phone || '',
-            email: custMeta.e || tags.cust_email || cfCust.customer_email || '',
-            address: addrMeta.a || tags.cust_address || '',
-            city: addrMeta.c || tags.cust_city || '',
-            state: addrMeta.s || tags.cust_state || '',
-            pincode: addrMeta.z || tags.cust_pin || ''
+            name: custParts[0] || custMeta.n || tags.cust_name || cfCust.customer_name || 'Customer',
+            phone: custParts[1] || custMeta.p || tags.cust_phone || cfCust.customer_phone || '',
+            email: custParts[2] || custMeta.e || tags.cust_email || cfCust.customer_email || '',
+            address: addrParts[0] || addrMeta.a || tags.cust_address || '',
+            city: addrParts[1] || addrMeta.c || tags.cust_city || '',
+            state: addrParts[2] || addrMeta.s || tags.cust_state || '',
+            pincode: addrParts[3] || addrMeta.z || tags.cust_pin || ''
           };
         }
 
