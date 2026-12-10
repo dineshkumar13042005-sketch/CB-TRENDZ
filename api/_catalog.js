@@ -138,7 +138,7 @@ const SERVER_CATALOG = {
   14: {
     id: 14,
     name: 'Royal Kanjivaram Brocade Silk Saree',
-    price: 1299,
+    price: 4500,
     category: 'wedding',
     image: 'images/IMG_6488_enhanced_straight.jpg',
     images: ['images/IMG_6488_enhanced_straight.jpg'],
