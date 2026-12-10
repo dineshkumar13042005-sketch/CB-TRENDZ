@@ -1,7 +1,7 @@
 {
-  "name": "CB TRENDZ | Sarees • Ladies Fashion & Accessories",
+  "name": "CB TRENDZ | Ladies Fashion & Accessories",
   "short_name": "CB TRENDZ",
-  "description": "CB TRENDZ – Ladies Fashion & Accessories. Premium Indian Sarees for Every Mood and Moment.",
+  "description": "Shop premium sarees, ladies fashion and accessories at CB TRENDZ. Discover trendy and traditional collections with quality fabrics and free express shipping across India.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#3D0835",
@@ -10,6 +10,11 @@
     {
       "src": "/favicon-48.png",
       "sizes": "48x48",
+      "type": "image/png"
+    },
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "180x180",
       "type": "image/png"
     },
     {
