@@ -134,6 +134,10 @@ ul {
   transition: background-color 0.3s ease, box-shadow 0.3s ease;
 }
 
+.navbar:has(.nav-menu.open) {
+  z-index: 1060;
+}
+
 .navbar.scrolled {
   background-color: rgba(56, 12, 22, 0.97);
   backdrop-filter: blur(12px);
@@ -2414,6 +2418,7 @@ ul {
 
   .nav-menu.open {
     left: 0;
+    z-index: 1070;
   }
 
   .hamburger-btn {
