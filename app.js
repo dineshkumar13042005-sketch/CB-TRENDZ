@@ -63,7 +63,7 @@ const products = [
     id: 9,
     name: 'Cotton Saree',
     category: 'Cotton Sarees',
-    price: 1,
+    price: 599,
     image: 'images/IMG_6555_enhanced_straight.jpg',
     images: [
       'images/IMG_6555_enhanced_straight.jpg'
