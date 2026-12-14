@@ -157,17 +157,108 @@ ul {
   justify-content: space-between;
 }
 
-/* Brand Logo */
+/* Brand Logo & Upload Controls */
+.nav-brand-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex-shrink: 0;
+}
+
 .nav-brand {
   display: flex;
   align-items: center;
+  flex-shrink: 0;
 }
 
 .brand-logo-img {
   height: 48px;
+  width: auto;
   max-width: 175px;
   object-fit: contain;
+  display: block;
   filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.4));
+  transition: transform var(--transition);
+}
+
+.nav-brand:hover .brand-logo-img {
+  transform: scale(1.02);
+}
+
+.logo-upload-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.logo-upload-btn,
+.logo-reset-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(212, 175, 112, 0.45);
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--gold-light);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  transition: background-color var(--transition), border-color var(--transition), color var(--transition), transform var(--transition);
+}
+
+.logo-upload-btn svg,
+.logo-reset-btn svg {
+  width: 13px;
+  height: 13px;
+  flex-shrink: 0;
+}
+
+.logo-reset-btn {
+  width: 30px;
+  padding: 0;
+}
+
+.logo-upload-btn:hover,
+.logo-reset-btn:hover {
+  background: rgba(212, 175, 112, 0.2);
+  border-color: var(--gold);
+  color: #FFFFFF;
+  transform: translateY(-1px);
+}
+
+.footer-brand-link {
+  display: inline-block;
+}
+
+.footer-logo-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+
+.footer-logo-btn {
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(212, 175, 112, 0.45);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--gold-light);
+  font-size: 0.78rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color var(--transition), border-color var(--transition), color var(--transition);
+}
+
+.footer-logo-btn:hover {
+  background: rgba(212, 175, 112, 0.18);
+  border-color: var(--gold);
+  color: #FFFFFF;
 }
 
 /* Desktop Nav Menu */
@@ -4986,7 +5077,7 @@ transform: translateY(-2px);
 .hero-banner-section {
   position: relative;
   width: 100%;
-  min-height: 480px;
+  min-height: clamp(380px, calc(100svh - 156px), 540px);
   background-color: #2B061E;
   overflow: hidden;
   display: flex;
@@ -5238,9 +5329,52 @@ transform: translateY(-2px);
   color: var(--charcoal-light);
 }
 
+html,
+body {
+  max-width: 100%;
+  overflow-x: clip;
+}
+
 @media (max-width: 768px) {
+  .nav-container {
+    padding: 0 14px;
+    height: 64px;
+  }
+
+  .nav-menu {
+    top: 64px;
+    height: calc(100vh - 64px);
+  }
+
+  .nav-brand-group {
+    gap: 6px;
+  }
+
+  .brand-logo-img {
+    height: 38px;
+    max-width: 132px;
+  }
+
+  .logo-upload-btn {
+    width: 30px;
+    height: 30px;
+    padding: 0;
+  }
+
+  .logo-upload-label {
+    display: none;
+  }
+
+  .nav-actions {
+    gap: 8px;
+  }
+
   .hero-banner-section {
-    min-height: 360px;
+    min-height: clamp(280px, calc(100svh - 210px), 380px);
+  }
+
+  .hero-trust-strip {
+    padding: 12px 14px;
   }
 
   .hero-banner-overlay {
@@ -5254,5 +5388,17 @@ transform: translateY(-2px);
   .hero-trust-grid {
     grid-template-columns: repeat(2, 1fr);
     gap: 14px;
+  }
+}
+
+@media (max-width: 480px) {
+  .brand-logo-img {
+    height: 34px;
+    max-width: 114px;
+  }
+
+  .nav-action-btn {
+    width: 34px;
+    height: 34px;
   }
 }

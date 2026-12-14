@@ -1943,6 +1943,62 @@ function initEvents() {
   } catch (e) { }
 }
 
+function initLogoUploader() {
+  const input = document.getElementById('logo-upload-input');
+  const uploadTriggers = document.querySelectorAll('[data-logo-upload-trigger]');
+  const resetTriggers = document.querySelectorAll('[data-logo-reset-trigger]');
+
+  if (window.CBLogoManager) {
+    window.CBLogoManager.syncLogo();
+  }
+
+  if (input && uploadTriggers.length) {
+    uploadTriggers.forEach((btn) => {
+      btn.addEventListener('click', () => input.click());
+    });
+
+    input.addEventListener('change', () => {
+      const file = input.files && input.files[0];
+      if (!file) return;
+
+      if (!file.type || !file.type.startsWith('image/')) {
+        showToast('Please select a valid image file (PNG, JPG, WebP, or SVG)');
+        input.value = '';
+        return;
+      }
+
+      if (file.size > 2 * 1024 * 1024) {
+        showToast('Logo image must be 2 MB or smaller');
+        input.value = '';
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        if (typeof reader.result === 'string' && window.CBLogoManager) {
+          window.CBLogoManager.saveLogo(reader.result);
+          showToast('Logo updated across header and favicon!');
+        }
+        input.value = '';
+      };
+      reader.onerror = () => {
+        showToast('Unable to read the selected logo image');
+        input.value = '';
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  resetTriggers.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      if (window.CBLogoManager) {
+        window.CBLogoManager.resetLogo();
+        showToast('Default CB TRENDZ logo restored');
+      }
+    });
+  });
+}
+
 /* ============================================================
    10. APPLICATION INITIALIZATION
    ============================================================ */
@@ -1952,6 +2008,7 @@ function initApp() {
   updateWishlistUI();
   renderProducts();
   initEvents();
+  initLogoUploader();
   fetchGatewayConfig();
   checkReturnedOrder();
 
