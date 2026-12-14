@@ -7,42 +7,44 @@
    1. DESIGN TOKENS
    ------------------------------------------------------------ */
 :root {
-  --maroon-dark:     #380C16;
-  --maroon-nav:      #3E0A16;
-  --maroon-primary:  #4A1220;
-  --maroon-hover:    #651B2B;
-  --gold:            #D4AF70;
-  --gold-light:      #E8D09A;
-  --gold-pale:       #F7F1E5;
-  --ivory-page:      #FAF7F2;
-  --ivory-card:      #FFFFFF;
-  --charcoal:        #242124;
-  --charcoal-light:  #443F44;
-  --charcoal-muted:  #7A7272;
-  --border-subtle:   #EFE8DE;
-  --border-card:     #ECE5DC;
+  --maroon-dark: #380C16;
+  --maroon-nav: #3E0A16;
+  --maroon-primary: #4A1220;
+  --maroon-hover: #651B2B;
+  --gold: #D4AF70;
+  --gold-light: #E8D09A;
+  --gold-pale: #F7F1E5;
+  --ivory-page: #FAF7F2;
+  --ivory-card: #FFFFFF;
+  --charcoal: #242124;
+  --charcoal-light: #443F44;
+  --charcoal-muted: #7A7272;
+  --border-subtle: #EFE8DE;
+  --border-card: #ECE5DC;
 
-  --badge-gold:      #C99424;
-  --badge-green:     #2E9B66;
-  --badge-pink:      #D6336C;
-  --badge-red:       #E03131;
+  --badge-gold: #C99424;
+  --badge-green: #2E9B66;
+  --badge-pink: #D6336C;
+  --badge-red: #E03131;
 
-  --font-serif:      'Cormorant Garamond', Georgia, serif;
-  --font-sans:       'Jost', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-serif: 'Cormorant Garamond', Georgia, serif;
+  --font-sans: 'Jost', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 
-  --shadow-card:     0 3px 12px rgba(36, 33, 36, 0.05);
-  --shadow-hover:    0 8px 24px rgba(36, 33, 36, 0.12);
-  --radius-sm:       4px;
-  --radius-md:       10px;
-  --radius-lg:       12px;
-  --radius-pill:     50px;
-  --transition:      0.22s cubic-bezier(0.4, 0, 0.2, 1);
+  --shadow-card: 0 3px 12px rgba(36, 33, 36, 0.05);
+  --shadow-hover: 0 8px 24px rgba(36, 33, 36, 0.12);
+  --radius-sm: 4px;
+  --radius-md: 10px;
+  --radius-lg: 12px;
+  --radius-pill: 50px;
+  --transition: 0.22s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 /* ------------------------------------------------------------
    2. RESET & BASE
    ------------------------------------------------------------ */
-*, *::before, *::after {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
@@ -406,12 +408,10 @@ ul {
   align-items: center;
   justify-content: flex-end;
   padding: 18px 8px 14px;
-  background: linear-gradient(
-    180deg,
-    rgba(20, 3, 7, 0) 35%,
-    rgba(25, 4, 9, 0.75) 65%,
-    rgba(15, 2, 5, 0.96) 100%
-  );
+  background: linear-gradient(180deg,
+      rgba(20, 3, 7, 0) 35%,
+      rgba(25, 4, 9, 0.75) 65%,
+      rgba(15, 2, 5, 0.96) 100%);
   z-index: 2;
   text-shadow: 0 2px 6px rgba(0, 0, 0, 0.7);
 }
@@ -1379,12 +1379,10 @@ ul {
   left: -85%;
   width: 50%;
   height: 220%;
-  background: linear-gradient(
-    90deg,
-    rgba(255, 255, 255, 0) 0%,
-    rgba(255, 255, 255, 0.5) 50%,
-    rgba(255, 255, 255, 0) 100%
-  );
+  background: linear-gradient(90deg,
+      rgba(255, 255, 255, 0) 0%,
+      rgba(255, 255, 255, 0.5) 50%,
+      rgba(255, 255, 255, 0) 100%);
   transform: rotate(25deg);
   animation: buynowShineSweep 3.2s infinite ease-in-out;
   pointer-events: none;
@@ -1394,15 +1392,20 @@ ul {
   0% {
     left: -85%;
   }
-  25%, 100% {
+
+  25%,
+  100% {
     left: 145%;
   }
 }
 
 @keyframes buynowGlowPulse {
-  0%, 100% {
+
+  0%,
+  100% {
     box-shadow: 0 4px 15px rgba(95, 37, 159, 0.4), 0 0 0 1px rgba(248, 213, 138, 0.25);
   }
+
   50% {
     box-shadow: 0 6px 22px rgba(123, 31, 162, 0.65), 0 0 12px rgba(248, 213, 138, 0.55), 0 0 0 1px rgba(248, 213, 138, 0.5);
   }
@@ -1456,12 +1459,10 @@ ul {
   left: -85%;
   width: 50%;
   height: 220%;
-  background: linear-gradient(
-    90deg,
-    rgba(255, 255, 255, 0) 0%,
-    rgba(255, 255, 255, 0.5) 50%,
-    rgba(255, 255, 255, 0) 100%
-  );
+  background: linear-gradient(90deg,
+      rgba(255, 255, 255, 0) 0%,
+      rgba(255, 255, 255, 0.5) 50%,
+      rgba(255, 255, 255, 0) 100%);
   transform: rotate(25deg);
   animation: buynowShineSweep 3.2s infinite ease-in-out;
   pointer-events: none;
@@ -1477,7 +1478,8 @@ ul {
   padding: 7px 10px;
   font-size: 0.78rem;
 }
-  transform: translateY(-2px);
+
+transform: translateY(-2px);
 }
 
 .btn-card-quickview {
@@ -2143,7 +2145,7 @@ ul {
   background: #F4ECE3;
 }
 
-.modal-img-box > img,
+.modal-img-box>img,
 .modal-img-box:not(.qv-slider-box) img {
   width: 100%;
   height: 100%;
@@ -2387,12 +2389,15 @@ ul {
   .collections-grid-6 {
     grid-template-columns: repeat(3, 1fr);
   }
+
   .products-grid-4 {
     grid-template-columns: repeat(3, 1fr);
   }
+
   .why-grid-4 {
     grid-template-columns: repeat(2, 1fr);
   }
+
   .footer-4col-grid {
     grid-template-columns: repeat(2, 1fr);
     gap: 30px;
@@ -2517,7 +2522,7 @@ ul {
     grid-template-columns: 1fr;
   }
 
-  .modal-img-box > img,
+  .modal-img-box>img,
   .modal-img-box:not(.qv-slider-box) img {
     min-height: 240px;
   }
@@ -2557,6 +2562,7 @@ ul {
     from {
       transform: translateY(100%);
     }
+
     to {
       transform: translateY(0);
     }
@@ -2659,6 +2665,7 @@ ul {
 }
 
 @media (max-width: 480px) {
+
   .collection-main-heading,
   .bestsellers-main-heading {
     font-size: 1.85rem;
@@ -3388,6 +3395,7 @@ ul {
     transform: scale(0.4);
     opacity: 0.9;
   }
+
   100% {
     transform: scale(1.4);
     opacity: 0;
@@ -3427,25 +3435,26 @@ ul {
 }
 
 .btn-confirm-phonepe {
-    padding: 14px !important;
-    font-size: 0.95rem !important;
-    min-height: 48px !important;
-  }
+  padding: 14px !important;
+  font-size: 0.95rem !important;
+  min-height: 48px !important;
+}
 
-  .btn-proceed-step {
-    padding: 14px !important;
-    font-size: 0.95rem !important;
-    min-height: 48px !important;
-  }
+.btn-proceed-step {
+  padding: 14px !important;
+  font-size: 0.95rem !important;
+  min-height: 48px !important;
+}
 
-  .success-modal-card {
-    max-width: 100% !important;
-    border-radius: 20px 20px 0 0 !important;
-    padding: 24px 16px 30px !important;
-  }
+.success-modal-card {
+  max-width: 100% !important;
+  border-radius: 20px 20px 0 0 !important;
+  padding: 24px 16px 30px !important;
+}
 }
 
 @media (max-width: 480px) {
+
   .collection-main-heading,
   .bestsellers-main-heading {
     font-size: 1.85rem;
@@ -4381,8 +4390,13 @@ ul {
 }
 
 @keyframes pulseSuccess {
-  0% { transform: scale(1); }
-  100% { transform: scale(1.06); }
+  0% {
+    transform: scale(1);
+  }
+
+  100% {
+    transform: scale(1.06);
+  }
 }
 
 .success-title {
@@ -4538,13 +4552,16 @@ ul {
     grid-template-columns: 1fr;
     padding: 16px;
   }
+
   .form-row-2,
   .form-row-3 {
     grid-template-columns: 1fr;
   }
+
   .success-modal-card {
     padding: 24px 16px;
   }
+
   .receipt-info-grid {
     grid-template-columns: 1fr;
   }
@@ -5011,6 +5028,7 @@ ul {
   0% {
     transform: scale(1) translate3d(0, 0, 0);
   }
+
   100% {
     transform: scale(1.07) translate3d(-1.2%, -0.8%, 0);
   }
@@ -5021,6 +5039,7 @@ ul {
     opacity: 0.45;
     transform: translate3d(-2%, 0, 0) scale(0.96);
   }
+
   100% {
     opacity: 0.9;
     transform: translate3d(4%, -2%, 0) scale(1.06);
@@ -5028,6 +5047,7 @@ ul {
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   .hero-banner-img,
   .hero-banner-overlay::after {
     animation: none;
@@ -5117,17 +5137,29 @@ ul {
 }
 
 .hero-trust-icon {
-  width: 38px;
-  height: 38px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
-  background: #FAF3EB;
-  border: 1px solid #E5D4BD;
+  background: linear-gradient(135deg, #FDF8F1 0%, #F4E7D5 100%);
+  border: 1.5px solid #D4AF70;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 1rem;
   color: var(--maroon-primary);
+  box-shadow: 0 4px 12px rgba(88, 16, 75, 0.08);
   flex-shrink: 0;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.hero-trust-icon svg {
+  width: 20px;
+  height: 20px;
+  display: block;
+}
+
+.hero-trust-item:hover .hero-trust-icon {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(88, 16, 75, 0.14);
 }
 
 .hero-trust-item strong {
@@ -5136,7 +5168,7 @@ ul {
   color: var(--charcoal);
 }
 
-.hero-trust-item span {
+.hero-trust-item > div span {
   display: block;
   font-size: 0.8rem;
   color: var(--charcoal-light);
@@ -5160,4 +5192,3 @@ ul {
     gap: 14px;
   }
 }
-
