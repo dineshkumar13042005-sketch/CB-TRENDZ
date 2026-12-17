@@ -1514,6 +1514,16 @@ function openQuickView(productId) {
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
           <span>Buy Now</span>
         </button>
+        <button type="button" class="btn-modal-share" onclick="shareQuickViewProduct(${p.id})" aria-label="Share ${p.name}">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="18" cy="5" r="3"></circle>
+            <circle cx="6" cy="12" r="3"></circle>
+            <circle cx="18" cy="19" r="3"></circle>
+            <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+            <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+          </svg>
+          <span>Share</span>
+        </button>
       </div>
     </div>
   `;
@@ -1557,6 +1567,42 @@ function closeQuickView() {
   const modal = document.getElementById('quick-view-overlay');
   if (modal) modal.classList.remove('open');
   document.body.classList.remove('no-scroll');
+}
+
+async function shareQuickViewProduct(productId) {
+  const p = PRODUCTS.find(prod => prod.id === productId);
+  if (!p) return;
+
+  const shareUrlObj = new URL(window.location.href);
+  shareUrlObj.searchParams.set('saree', String(p.id));
+  const shareUrl = shareUrlObj.toString();
+  const shareTitle = `${p.name} — CB TRENDZ`;
+  const shareText = `Check out ${p.name} (${formatINR(p.price)}) at CB TRENDZ!`;
+
+  if (navigator.share) {
+    try {
+      await navigator.share({ title: shareTitle, text: shareText, url: shareUrl });
+      return;
+    } catch (err) {
+      if (err && err.name === 'AbortError') return;
+    }
+  }
+
+  try {
+    await navigator.clipboard.writeText(`${shareText} ${shareUrl}`);
+    showToast('Saree link copied to clipboard!');
+  } catch (err) {
+    const temp = document.createElement('textarea');
+    temp.value = `${shareText} ${shareUrl}`;
+    temp.setAttribute('readonly', '');
+    temp.style.position = 'absolute';
+    temp.style.left = '-9999px';
+    document.body.appendChild(temp);
+    temp.select();
+    document.execCommand('copy');
+    document.body.removeChild(temp);
+    showToast('Saree link copied to clipboard!');
+  }
 }
 
 /* ============================================================
@@ -2011,6 +2057,11 @@ function initApp() {
   initLogoUploader();
   fetchGatewayConfig();
   checkReturnedOrder();
+
+  const sharedSareeId = parseInt(new URLSearchParams(window.location.search).get('saree'), 10);
+  if (sharedSareeId && PRODUCTS.some(prod => prod.id === sharedSareeId)) {
+    openQuickView(sharedSareeId);
+  }
 
   console.log('%c✦ CB TRENDZ — Cashfree & Pure Payment Engine Loaded ✦', 'color:#D4AF70; background:#3E0A16; font-size:1.15rem; padding:8px 14px; font-weight:bold;');
 }
