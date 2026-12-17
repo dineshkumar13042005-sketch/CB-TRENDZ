@@ -23,6 +23,8 @@ const PRODUCTS = [
     name: 'Kanchi cotton Saree',
     price: 1350,
     category: 'cotton',
+    isBestSeller: true,
+    badge: 'Best Seller',
     image: 'images/IMG_6513.jpg',
     images: [
       'images/IMG_6513.jpg',
@@ -1046,7 +1048,7 @@ function getFilteredProducts() {
     if (activeSort === 'price-desc') return b.price - a.price;
     if (activeSort === 'rating') return (b.reviews || 0) - (a.reviews || 0);
     if (activeSort === 'newest') return b.id - a.id;
-    return a.id - b.id; // popularity / default
+    return ((b.isBestSeller ? 1 : 0) - (a.isBestSeller ? 1 : 0)) || (a.id - b.id); // popularity / bestsellers first
   });
 }
 
@@ -1085,6 +1087,7 @@ function renderProducts() {
       <article class="product-card" data-id="${p.id}">
         <!-- Image Thumbnail -->
         <div class="product-thumb">
+          ${p.badge || p.isBestSeller ? `<span class="product-badge badge-bestseller">★ ${p.badge || 'Best Seller'}</span>` : ''}
           <img src="${currentPrimary}" alt="${p.name}${activeColorObj ? ' (' + activeColorObj.name + ')' : ''} — CB TRENDZ Saree Collection" loading="lazy" style="object-position: center center; object-fit: cover;" onerror="this.onerror=null; this.src='images/saree1.jpg';" />
           <button class="product-wish-btn ${isWish ? 'active' : ''}" data-id="${p.id}" aria-label="Add ${p.name} to wishlist" title="Add to wishlist">
             ${isWish ? '♥' : '♡'}
@@ -1488,6 +1491,7 @@ function openQuickView(productId) {
       </div>
     `}
     <div class="modal-details-box">
+      ${p.badge || p.isBestSeller ? `<span class="modal-badge-tag badge-bestseller">★ ${p.badge || 'Best Seller'}</span>` : ''}
       <h2 class="modal-title">${p.name}</h2>
 
       <div class="modal-price-line">
