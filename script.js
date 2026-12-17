@@ -1573,11 +1573,20 @@ async function shareQuickViewProduct(productId) {
   const p = PRODUCTS.find(prod => prod.id === productId);
   if (!p) return;
 
+  const activeColor = p.selectedColor || (p.colors && p.colors[0] ? p.colors[0].id : '');
+  const activeColorObj = p.colors ? p.colors.find(c => c.id === activeColor) : null;
+  const colorLabel = activeColorObj && activeColorObj.name ? ` (${activeColorObj.name})` : '';
+
   const shareUrlObj = new URL(window.location.href);
   shareUrlObj.searchParams.set('saree', String(p.id));
+  if (activeColor) {
+    shareUrlObj.searchParams.set('color', activeColor);
+  } else {
+    shareUrlObj.searchParams.delete('color');
+  }
   const shareUrl = shareUrlObj.toString();
-  const shareTitle = `${p.name} — CB TRENDZ`;
-  const shareText = `Check out ${p.name} (${formatINR(p.price)}) at CB TRENDZ!`;
+  const shareTitle = `${p.name}${colorLabel} — CB TRENDZ`;
+  const shareText = `Check out ${p.name}${colorLabel} (${formatINR(p.price)}) at CB TRENDZ!`;
 
   if (navigator.share) {
     try {
@@ -2058,8 +2067,13 @@ function initApp() {
   fetchGatewayConfig();
   checkReturnedOrder();
 
-  const sharedSareeId = parseInt(new URLSearchParams(window.location.search).get('saree'), 10);
+  const shareParams = new URLSearchParams(window.location.search);
+  const sharedSareeId = parseInt(shareParams.get('saree'), 10);
+  const sharedColor = shareParams.get('color');
   if (sharedSareeId && PRODUCTS.some(prod => prod.id === sharedSareeId)) {
+    if (sharedColor) {
+      selectProductColor(sharedSareeId, sharedColor);
+    }
     openQuickView(sharedSareeId);
   }
 
