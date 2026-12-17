@@ -1498,13 +1498,39 @@ ul {
   color: var(--charcoal-muted);
 }
 
-/* Action Buttons (Dual stacked buttons matching mockup) */
+/* Action Buttons (Side-by-side Add to Cart | Buy Now) */
 .product-btn-group {
   margin-top: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
   width: 100%;
+}
+
+.btn-card-cart {
+  width: 100%;
+  background: #FAF7F2;
+  color: var(--maroon-primary);
+  border: 1.5px solid var(--gold);
+  border-radius: var(--radius-sm);
+  padding: 11px 8px;
+  font-size: 0.84rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.22s ease, color 0.22s ease, border-color 0.22s ease, transform 0.22s ease;
+}
+
+.btn-card-cart:hover {
+  background: var(--maroon-primary);
+  border-color: var(--maroon-primary);
+  color: #FFFFFF;
+  transform: translateY(-1px);
 }
 
 /* Standalone Luxury "Buy Now" Button with Shimmer, Pulse & 3D Lift */
@@ -2671,10 +2697,24 @@ transform: translateY(-2px);
     font-size: 1.05rem !important;
   }
 
+  .product-btn-group {
+    gap: 6px !important;
+  }
+
+  .btn-card-cart,
   .btn-card-buynow {
-    padding: 9px 8px !important;
-    font-size: 0.82rem !important;
+    padding: 9px 4px !important;
+    font-size: 0.72rem !important;
+    gap: 4px !important;
     border-radius: 6px !important;
+    white-space: nowrap !important;
+  }
+
+  .btn-card-cart svg,
+  .btn-card-buynow svg {
+    width: 12px !important;
+    height: 12px !important;
+    flex-shrink: 0 !important;
   }
 
   .category-pills-bar {

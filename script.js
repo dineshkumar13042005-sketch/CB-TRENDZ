@@ -1104,10 +1104,18 @@ function renderProducts() {
             <span class="price-now">${formatINR(p.price)}</span>
           </div>
 
-          <!-- Only Buy Now Button with Effects -->
+          <!-- Side-by-side Add to Cart | Buy Now Buttons -->
           <div class="product-btn-group">
+            <button class="btn-card-cart" data-id="${p.id}" aria-label="Add ${p.name} to cart">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"></path>
+                <line x1="3" y1="6" x2="21" y2="6"></line>
+                <path d="M16 10a4 4 0 01-8 0"></path>
+              </svg>
+              <span>Add to Cart</span>
+            </button>
             <button class="btn-card-buynow" data-id="${p.id}">
-              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
               <span>Buy Now</span>
             </button>
           </div>
