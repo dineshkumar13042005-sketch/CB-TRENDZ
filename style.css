@@ -2705,23 +2705,23 @@ transform: translateY(-2px);
   }
 
   .product-btn-group {
-    gap: 6px !important;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr) !important;
+    gap: 5px !important;
   }
 
   .btn-card-cart,
   .btn-card-buynow {
-    padding: 9px 4px !important;
-    font-size: 0.72rem !important;
-    gap: 4px !important;
+    min-width: 0 !important;
+    padding: 8px 3px !important;
+    font-size: 0.68rem !important;
+    gap: 0 !important;
     border-radius: 6px !important;
     white-space: nowrap !important;
   }
 
   .btn-card-cart svg,
   .btn-card-buynow svg {
-    width: 12px !important;
-    height: 12px !important;
-    flex-shrink: 0 !important;
+    display: none !important;
   }
 
   .category-pills-bar {
