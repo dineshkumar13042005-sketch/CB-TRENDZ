@@ -2720,7 +2720,12 @@ transform: translateY(-2px);
 @media (max-width: 768px) {
   .side-support-wrap {
     right: 12px;
-    bottom: 122px;
+    bottom: 124px;
+    max-width: calc(100vw - 24px);
+  }
+
+  .side-support-card {
+    max-width: calc(100vw - 24px);
   }
 
   .side-support-btn {
@@ -2728,6 +2733,14 @@ transform: translateY(-2px);
     padding: 0 12px;
     font-size: 0.78rem;
     gap: 6px;
+  }
+
+  .back-to-top-btn {
+    bottom: 68px !important;
+    right: 14px !important;
+    width: 40px !important;
+    height: 40px !important;
+    font-size: 1rem !important;
   }
 }
 
