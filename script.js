@@ -1282,40 +1282,12 @@ function changeQuantity(productId, delta) {
 
   saveStorage();
   updateCartUI();
-
-  if (typeof fbq === 'function') {
-    const activeColor = product.colors
-      ? product.colors.find(c => c.id === (product.selectedColor || product.colors[0].id))
-      : null;
-    fbq('track', 'AddToCart', {
-      content_ids: [String(product.id)],
-      content_name: activeColor ? `${product.name} (${activeColor.name})` : product.name,
-      content_type: 'product',
-      content_category: product.category || 'sarees',
-      value: Number(product.price) || 0,
-      currency: 'INR'
-    });
-  }
 }
 
 function removeFromCart(productId) {
   cart = cart.filter(i => i.id !== productId);
   saveStorage();
   updateCartUI();
-
-  if (typeof fbq === 'function') {
-    const activeColor = product.colors
-      ? product.colors.find(c => c.id === (product.selectedColor || product.colors[0].id))
-      : null;
-    fbq('track', 'AddToCart', {
-      content_ids: [String(product.id)],
-      content_name: activeColor ? `${product.name} (${activeColor.name})` : product.name,
-      content_type: 'product',
-      content_category: product.category || 'sarees',
-      value: Number(product.price) || 0,
-      currency: 'INR'
-    });
-  }
   showToast('Item removed from bag');
 }
 
@@ -2931,20 +2903,6 @@ function executeOrderConfirmation(paymentResult) {
   cart = [];
   saveStorage();
   updateCartUI();
-
-  if (typeof fbq === 'function') {
-    const activeColor = product.colors
-      ? product.colors.find(c => c.id === (product.selectedColor || product.colors[0].id))
-      : null;
-    fbq('track', 'AddToCart', {
-      content_ids: [String(product.id)],
-      content_name: activeColor ? `${product.name} (${activeColor.name})` : product.name,
-      content_type: 'product',
-      content_category: product.category || 'sarees',
-      value: Number(product.price) || 0,
-      currency: 'INR'
-    });
-  }
   try {
     localStorage.removeItem('cbtrendz_pending_order');
   } catch (e) { }
