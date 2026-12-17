@@ -2070,6 +2070,34 @@ function initLogoUploader() {
   });
 }
 
+function initSideSupport() {
+  const wrap = document.getElementById('side-support-wrap');
+  const btn = document.getElementById('side-support-btn');
+  const card = document.getElementById('side-support-card');
+  const closeBtn = document.getElementById('side-support-close');
+  if (!wrap || !btn || !card) return;
+
+  const setOpen = (isOpen) => {
+    card.hidden = !isOpen;
+    btn.setAttribute('aria-expanded', String(isOpen));
+  };
+
+  btn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    setOpen(card.hidden);
+  });
+
+  if (closeBtn) {
+    closeBtn.addEventListener('click', () => setOpen(false));
+  }
+
+  document.addEventListener('click', (e) => {
+    if (!card.hidden && !wrap.contains(e.target)) {
+      setOpen(false);
+    }
+  });
+}
+
 /* ============================================================
    10. APPLICATION INITIALIZATION
    ============================================================ */
@@ -2080,6 +2108,7 @@ function initApp() {
   renderProducts();
   initEvents();
   initLogoUploader();
+  initSideSupport();
   fetchGatewayConfig();
   checkReturnedOrder();
 
