@@ -1311,7 +1311,51 @@ ul {
 }
 
 .badge-bestseller {
-  background-color: var(--badge-gold);
+  background: linear-gradient(135deg, #A97714 0%, #E7C36A 50%, #B8841B 100%);
+  color: #2B061E;
+  border: 1px solid rgba(255, 244, 200, 0.75);
+  overflow: hidden;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.35);
+  box-shadow: 0 3px 12px rgba(212, 175, 112, 0.55);
+  animation: bestsellerGlow 2.8s ease-in-out infinite;
+}
+
+.badge-bestseller::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -130%;
+  width: 65%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.75), transparent);
+  transform: skewX(-22deg);
+  animation: bestsellerSheen 3.2s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes bestsellerSheen {
+  0%, 55% {
+    left: -130%;
+  }
+  100% {
+    left: 165%;
+  }
+}
+
+@keyframes bestsellerGlow {
+  0%, 100% {
+    box-shadow: 0 3px 10px rgba(212, 175, 112, 0.45);
+  }
+  50% {
+    box-shadow: 0 4px 18px rgba(244, 216, 138, 0.85);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .badge-bestseller,
+  .badge-bestseller::after {
+    animation: none !important;
+  }
 }
 
 .badge-new {
