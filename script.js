@@ -584,6 +584,8 @@ const PRODUCTS = [
     name: 'Royal Kanjivaram Brocade Silk Saree',
     price: 4500,
     category: 'wedding',
+    badge: 'Best Choice',
+    badgeType: 'best-choice',
     image: 'images/IMG_6488_enhanced_straight.jpg',
     images: [
       'images/IMG_6488_enhanced_straight.jpg'
@@ -1089,7 +1091,7 @@ function renderProducts() {
       <article class="product-card" data-id="${p.id}">
         <!-- Image Thumbnail -->
         <div class="product-thumb">
-          ${p.badge || p.isBestSeller ? `<span class="product-badge ${p.badgeType === 'our-choice' ? 'badge-our-choice' : 'badge-bestseller'}">${p.badgeType === 'our-choice' ? '✦' : '★'} ${p.badge || 'Best Seller'}</span>` : ''}
+          ${p.badge || p.isBestSeller ? `<span class="product-badge ${p.badgeType === 'our-choice' ? 'badge-our-choice' : (p.badgeType === 'best-choice' ? 'badge-best-choice' : 'badge-bestseller')}">${p.badgeType ? '✦' : '★'} ${p.badge || 'Best Seller'}</span>` : ''}
           <img src="${currentPrimary}" alt="${p.name}${activeColorObj ? ' (' + activeColorObj.name + ')' : ''} — CB TRENDZ Saree Collection" loading="lazy" style="object-position: center center; object-fit: cover;" onerror="this.onerror=null; this.src='images/saree1.jpg';" />
           <button class="product-wish-btn ${isWish ? 'active' : ''}" data-id="${p.id}" aria-label="Add ${p.name} to wishlist" title="Add to wishlist">
             ${isWish ? '♥' : '♡'}
@@ -1501,7 +1503,7 @@ function openQuickView(productId) {
       </div>
     `}
     <div class="modal-details-box">
-      ${p.badge || p.isBestSeller ? `<span class="modal-badge-tag ${p.badgeType === 'our-choice' ? 'badge-our-choice' : 'badge-bestseller'}">${p.badgeType === 'our-choice' ? '✦' : '★'} ${p.badge || 'Best Seller'}</span>` : ''}
+      ${p.badge || p.isBestSeller ? `<span class="modal-badge-tag ${p.badgeType === 'our-choice' ? 'badge-our-choice' : (p.badgeType === 'best-choice' ? 'badge-best-choice' : 'badge-bestseller')}">${p.badgeType ? '✦' : '★'} ${p.badge || 'Best Seller'}</span>` : ''}
       <h2 class="modal-title">${p.name}</h2>
 
       <div class="modal-price-line">
