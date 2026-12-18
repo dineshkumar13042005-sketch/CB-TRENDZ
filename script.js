@@ -2704,26 +2704,17 @@ function calculateClientDeliveryCharge(items, state) {
 function updateCheckoutSummaryTotals() {
   const totalEl = document.getElementById('checkout-total');
   const deliveryChargeEl = document.getElementById('checkout-delivery-charge');
-  const deliveryZoneEl = document.getElementById('checkout-delivery-zone');
   const stateVal = document.getElementById('cust-state')?.value.trim() || '';
 
   const items = currentCheckoutItems || [];
   let subtotal = 0;
-  let totalQty = 0;
   items.forEach(item => {
     const qty = parseInt(item.quantity, 10) || 1;
     subtotal += (item.price || 0) * qty;
-    totalQty += qty;
   });
 
-  const isTN = isTamilNaduStateClient(stateVal);
   const deliveryCharge = items.length ? calculateClientDeliveryCharge(items, stateVal) : 0;
 
-  if (deliveryZoneEl) {
-    deliveryZoneEl.textContent = isTN
-      ? `Tamil Nadu • ₹80 × ${totalQty || 1}`
-      : `${stateVal} • Other State`;
-  }
   if (deliveryChargeEl) {
     deliveryChargeEl.textContent = formatINR(deliveryCharge);
   }
