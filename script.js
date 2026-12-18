@@ -293,7 +293,8 @@ const PRODUCTS = [
   {
     id: 9,
     name: 'Cotton Saree',
-    price: 599,
+    price: 1,
+    freeDelivery: true,
     category: 'cotton',
     image: 'images/IMG_6555_enhanced_straight.jpg',
     images: [
@@ -2697,8 +2698,13 @@ function isTamilNaduStateClient(state) {
 }
 
 function calculateClientDeliveryCharge(items, state) {
-  const totalQty = (items || []).reduce((sum, item) => sum + (parseInt(item.quantity, 10) || 1), 0) || 1;
-  return isTamilNaduStateClient(state) ? (80 * totalQty) : 200;
+  const chargeableQty = (items || []).reduce((sum, item) => {
+    const prod = PRODUCTS.find(p => p.id === item.id);
+    if (item.freeDelivery || (prod && prod.freeDelivery)) return sum;
+    return sum + (parseInt(item.quantity, 10) || 1);
+  }, 0);
+  if (chargeableQty <= 0) return 0;
+  return isTamilNaduStateClient(state) ? (80 * chargeableQty) : 200;
 }
 
 function updateCheckoutSummaryTotals() {

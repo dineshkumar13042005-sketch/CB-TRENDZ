@@ -69,7 +69,8 @@ const SERVER_CATALOG = {
   9: {
     id: 9,
     name: 'Cotton Saree',
-    price: 599,
+    price: 1,
+    freeDelivery: true,
     category: 'cotton',
     image: 'images/IMG_6555_enhanced_straight.jpg',
     images: ['images/IMG_6555_enhanced_straight.jpg'],
@@ -302,7 +303,8 @@ function isTamilNaduState(state) {
  * - Other states: ₹200 flat
  */
 function calculateDeliveryCharge(totalQty = 1, state = '') {
-  const qty = Math.max(1, parseInt(totalQty, 10) || 1);
+  const qty = parseInt(totalQty, 10) || 0;
+  if (qty <= 0) return 0;
   return isTamilNaduState(state) ? (80 * qty) : 200;
 }
 
@@ -315,7 +317,7 @@ function verifyCartItems(items, state = '') {
   }
 
   let subtotalInINR = 0;
-  let totalQty = 0;
+  let chargeableQty = 0;
   const verifiedItems = items.map(item => {
     const product = SERVER_CATALOG[item.id];
     if (!product) {
@@ -324,7 +326,9 @@ function verifyCartItems(items, state = '') {
     const qty = Math.max(1, parseInt(item.quantity, 10) || 1);
     const itemTotal = product.price * qty;
     subtotalInINR += itemTotal;
-    totalQty += qty;
+    if (!product.freeDelivery) {
+      chargeableQty += qty;
+    }
     const verifiedImage = resolveCatalogImage(product, item.image);
 
     return {
@@ -337,7 +341,7 @@ function verifyCartItems(items, state = '') {
     };
   });
 
-  const deliveryCharge = calculateDeliveryCharge(totalQty, state);
+  const deliveryCharge = calculateDeliveryCharge(chargeableQty, state);
   const totalInINR = subtotalInINR + deliveryCharge;
 
   return {
