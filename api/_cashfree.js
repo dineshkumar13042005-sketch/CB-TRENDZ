@@ -10,7 +10,6 @@ const { reconstructOrderFromCashfree } = require('./_catalog');
 const { sendOrderWhatsAppNotification } = require('./_whatsapp');
 const { sendOrderEmailNotification, formatPaymentMethodLabel } = require('./_mailer');
 const { sendMetaPurchaseCapiEvent } = require('./_meta_capi');
-const { markItemsOutOfStock } = require('./_stock');
 
 function isPlaceholderKey(key) {
   if (!key) return true;
@@ -187,8 +186,6 @@ async function verifyAndNotifyCashfreeOrder(orderData, paymentsList, options = {
     customer_details: orderData.customer_details || null
   };
 
-  const outOfStockIds = markItemsOutOfStock(items);
-
   const [emailNotification, whatsappNotification, metaPurchase] = await Promise.all([
     sendOrderEmailNotification(notifyPayload, { siteOrigin: options.siteOrigin }),
     sendOrderWhatsAppNotification(notifyPayload, { siteOrigin: options.siteOrigin }),
@@ -211,7 +208,6 @@ async function verifyAndNotifyCashfreeOrder(orderData, paymentsList, options = {
     paymentMethod,
     paidAt,
     items,
-    outOfStockIds,
     subtotalInINR: reconstructed.subtotalInINR,
     deliveryCharge: reconstructed.deliveryCharge,
     customer,

@@ -436,17 +436,6 @@
             if (window.CBMetaTracker && data.verifiedPaid === true) {
               window.CBMetaTracker.trackVerifiedPurchase(data);
             }
-            if (data.verifiedPaid === true && Array.isArray(data.order && data.order.items)) {
-              try {
-                var existingOos = JSON.parse(localStorage.getItem('cbtrendz_out_of_stock') || '[]');
-                var oosSet = new Set(Array.isArray(existingOos) ? existingOos : []);
-                data.order.items.forEach(function (it) {
-                  var numId = parseInt(it && it.id, 10);
-                  if (numId > 0) oosSet.add(numId);
-                });
-                localStorage.setItem('cbtrendz_out_of_stock', JSON.stringify(Array.from(oosSet)));
-              } catch (e) { }
-            }
             renderPaid(data);
           } else if (data.status === 'PENDING') {
             renderPending(data);

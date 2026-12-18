@@ -37,7 +37,6 @@ const {
 } = require('../api/_cashfree');
 const { extractRequestMeta } = require('../api/_meta_capi');
 const metaCapiHandler = require('../api/meta-capi');
-const stockHandler = require('../api/stock');
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -885,12 +884,6 @@ app.all('/api/verify-payment', (req, res) => {
  * Server-side Meta Conversions API bridge for deduplicated browser events
  */
 app.post('/api/meta-capi', (req, res) => metaCapiHandler(req, res));
-
-/**
- * GET /api/stock
- * Returns current out-of-stock saree IDs
- */
-app.get('/api/stock', (req, res) => stockHandler(req, res));
 
 /**
  * Start the Server
