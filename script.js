@@ -1239,7 +1239,6 @@ function renderProducts() {
 
           <div class="product-price-line">
             <span class="price-now">${formatINR(p.price)}</span>
-            ${p.stockLeft && !isOOS ? `<span class="stock-left-pill">Only ${getEffectiveStockLeft(p, activeColorId)} left</span>` : ''}
           </div>
 
           <!-- Side-by-side Add to Cart | Buy Now Buttons -->
@@ -1261,6 +1260,7 @@ function renderProducts() {
               </button>
             `}
           </div>
+          ${p.stockLeft && !isOOS ? `<div class="product-stock-corner"><span class="stock-left-pill">🔥 Only ${getEffectiveStockLeft(p, activeColorId)} left</span></div>` : ''}
         </div>
       </article>
     `;
