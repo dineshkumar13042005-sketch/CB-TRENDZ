@@ -187,15 +187,14 @@ async function verifyAndNotifyCashfreeOrder(orderData, paymentsList, options = {
     customer_details: orderData.customer_details || null
   };
 
-  const outOfStockKeys = markItemsOutOfStock(items);
-
-  const [emailNotification, whatsappNotification, metaPurchase] = await Promise.all([
+  const [emailNotification, whatsappNotification, metaPurchase, stockState] = await Promise.all([
     sendOrderEmailNotification(notifyPayload, { siteOrigin: options.siteOrigin }),
     sendOrderWhatsAppNotification(notifyPayload, { siteOrigin: options.siteOrigin }),
     sendMetaPurchaseCapiEvent(notifyPayload, {
       siteOrigin: options.siteOrigin,
       reqMeta: options.reqMeta
-    })
+    }),
+    markItemsOutOfStock(items)
   ]);
 
   return {
@@ -211,7 +210,8 @@ async function verifyAndNotifyCashfreeOrder(orderData, paymentsList, options = {
     paymentMethod,
     paidAt,
     items,
-    outOfStockKeys,
+    outOfStockKeys: stockState ? stockState.outOfStockKeys : [],
+    remainingByKey: stockState ? stockState.remainingByKey : {},
     subtotalInINR: reconstructed.subtotalInINR,
     deliveryCharge: reconstructed.deliveryCharge,
     customer,

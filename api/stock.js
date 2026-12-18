@@ -1,10 +1,10 @@
 /**
- * CB TRENDZ — Vercel Serverless Per-Color Saree Stock Endpoint
- * GET /api/stock -> returns { success: true, outOfStockKeys: ["4:yellow", ...] }
+ * CB TRENDZ — Vercel Serverless Saree Stock Endpoint
+ * GET /api/stock -> returns { success: true, outOfStockKeys: [...], remainingByKey: {...} }
  */
 'use strict';
 
-const { getOutOfStockKeys } = require('./_stock');
+const { getStockState } = require('./_stock');
 
 module.exports = async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
@@ -20,8 +20,10 @@ module.exports = async function handler(req, res) {
     return res.status(405).json({ success: false, message: 'Method Not Allowed. Use GET.' });
   }
 
+  const state = await getStockState();
   return res.status(200).json({
     success: true,
-    outOfStockKeys: getOutOfStockKeys()
+    outOfStockKeys: state.outOfStockKeys,
+    remainingByKey: state.remainingByKey
   });
 };

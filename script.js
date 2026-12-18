@@ -1020,6 +1020,7 @@ function loadStorage() {
    4. FILTER, SORT & PAGINATION ENGINE
    ============================================================ */
 let outOfStockKeys = [];
+let remainingStockByKey = {};
 
 function loadLocalOutOfStockKeys() {
   try {
@@ -1031,10 +1032,33 @@ function loadLocalOutOfStockKeys() {
   }
 }
 
-function saveLocalOutOfStockKeys(keys) {
+function loadLocalRemainingByKey() {
+  try {
+    const raw = localStorage.getItem('cbtrendz_remaining_stock_by_key');
+    const parsed = raw ? JSON.parse(raw) : {};
+    return parsed && typeof parsed === 'object' ? parsed : {};
+  } catch (e) {
+    return {};
+  }
+}
+
+function saveLocalStockState(keys, remMap) {
   try {
     localStorage.setItem('cbtrendz_out_of_stock_keys', JSON.stringify(keys));
+    if (remMap && typeof remMap === 'object') {
+      localStorage.setItem('cbtrendz_remaining_stock_by_key', JSON.stringify(remMap));
+    }
   } catch (e) { }
+}
+
+function getEffectiveStockLeft(product, colorId) {
+  if (!product) return 1;
+  const key = getProductVariantKey(product, colorId);
+  if (outOfStockKeys.includes(key)) return 0;
+  if (remainingStockByKey[key] !== undefined) {
+    return Math.max(0, Number(remainingStockByKey[key]));
+  }
+  return product.stockLeft ? Number(product.stockLeft) : 1;
 }
 
 function getProductVariantKey(product, colorId) {
@@ -1072,23 +1096,32 @@ function resolveClientItemVariantKey(item) {
 function markLocalItemsOutOfStock(items) {
   if (!Array.isArray(items) || items.length === 0) return;
   const set = new Set(outOfStockKeys);
+  const nextRem = { ...remainingStockByKey };
   let changed = false;
   items.forEach(item => {
     const key = resolveClientItemVariantKey(item);
-    if (key && !set.has(key)) {
-      set.add(key);
-      changed = true;
-    }
+    if (!key) return;
+    const p = PRODUCTS.find(prod => prod.id === parseInt(item.id, 10));
+    const qty = Math.max(1, parseInt(item.quantity, 10) || 1);
+    const starting = nextRem[key] !== undefined
+      ? Number(nextRem[key])
+      : (set.has(key) ? 0 : (p && p.stockLeft ? Number(p.stockLeft) : 1));
+    const updated = Math.max(0, starting - qty);
+    nextRem[key] = updated;
+    if (updated <= 0) set.add(key);
+    changed = true;
   });
   if (changed) {
     outOfStockKeys = Array.from(set);
-    saveLocalOutOfStockKeys(outOfStockKeys);
+    remainingStockByKey = nextRem;
+    saveLocalStockState(outOfStockKeys, remainingStockByKey);
     renderProducts();
   }
 }
 
 async function fetchStockStatus() {
   outOfStockKeys = loadLocalOutOfStockKeys();
+  remainingStockByKey = loadLocalRemainingByKey();
   try {
     const res = await fetch(`${API_BASE}/api/stock`, { cache: 'no-store' });
     if (res.ok) {
@@ -1099,7 +1132,10 @@ async function fetchStockStatus() {
           ...data.outOfStockKeys.map(k => String(k || '').trim().toLowerCase()).filter(Boolean)
         ]);
         outOfStockKeys = Array.from(merged);
-        saveLocalOutOfStockKeys(outOfStockKeys);
+        if (data.remainingByKey && typeof data.remainingByKey === 'object') {
+          remainingStockByKey = { ...remainingStockByKey, ...data.remainingByKey };
+        }
+        saveLocalStockState(outOfStockKeys, remainingStockByKey);
         renderProducts();
       }
     }
@@ -1203,7 +1239,7 @@ function renderProducts() {
 
           <div class="product-price-line">
             <span class="price-now">${formatINR(p.price)}</span>
-            ${p.stockLeft && !isOOS ? `<span class="stock-left-pill">Only ${p.stockLeft} left</span>` : ''}
+            ${p.stockLeft && !isOOS ? `<span class="stock-left-pill">Only ${getEffectiveStockLeft(p, activeColorId)} left</span>` : ''}
           </div>
 
           <!-- Side-by-side Add to Cart | Buy Now Buttons -->
@@ -1629,7 +1665,7 @@ function openQuickView(productId) {
 
       <div class="modal-price-line">
         <span class="modal-price-now">${formatINR(p.price)}</span>
-        ${p.stockLeft && !isOOS ? `<span class="stock-left-pill">Only ${p.stockLeft} left</span>` : ''}
+        ${p.stockLeft && !isOOS ? `<span class="stock-left-pill">Only ${getEffectiveStockLeft(p, activeColorId)} left</span>` : ''}
       </div>
 
       ${p.colors && p.colors.length > 1 ? `
@@ -2253,6 +2289,7 @@ function initSideSupport() {
    ============================================================ */
 function initApp() {
   outOfStockKeys = loadLocalOutOfStockKeys();
+  remainingStockByKey = loadLocalRemainingByKey();
   loadStorage();
   updateCartUI();
   updateWishlistUI();

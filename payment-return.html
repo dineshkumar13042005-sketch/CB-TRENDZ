@@ -469,6 +469,11 @@
                   if (k) oosSet.add(String(k).toLowerCase());
                 });
                 localStorage.setItem('cbtrendz_out_of_stock_keys', JSON.stringify(Array.from(oosSet)));
+                if (data.remainingByKey && typeof data.remainingByKey === 'object') {
+                  var existingRem = JSON.parse(localStorage.getItem('cbtrendz_remaining_stock_by_key') || '{}');
+                  var mergedRem = Object.assign({}, existingRem || {}, data.remainingByKey);
+                  localStorage.setItem('cbtrendz_remaining_stock_by_key', JSON.stringify(mergedRem));
+                }
               } catch (e) { }
             }
             renderPaid(data);
