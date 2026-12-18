@@ -1413,6 +1413,51 @@ ul {
   pointer-events: none;
 }
 
+.badge-outofstock {
+  background: #4A3B40;
+  color: #FFFFFF;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.product-card.is-out-of-stock .product-thumb img {
+  opacity: 0.72;
+  filter: grayscale(22%);
+}
+
+.btn-card-outofstock {
+  grid-column: 1 / -1;
+  width: 100%;
+  padding: 11px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid #D5CCC2;
+  background: #EFEAE4;
+  color: #7A706B;
+  font-size: 0.86rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  cursor: not-allowed;
+}
+
+.qv-color-btn.is-oos-swatch {
+  opacity: 0.45;
+  position: relative;
+}
+
+.qv-color-btn.is-oos-swatch::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 3px;
+  right: 3px;
+  height: 2px;
+  background: #B42318;
+  transform: rotate(-35deg);
+  pointer-events: none;
+}
+
 .badge-new {
   background-color: var(--badge-green);
 }

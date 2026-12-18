@@ -112,7 +112,8 @@ module.exports = async function handler(req, res) {
         customer_details: result.customer_details,
         whatsappNotification: result.whatsappNotification,
         emailNotification: result.emailNotification,
-        metaPurchase: result.metaPurchase
+        metaPurchase: result.metaPurchase,
+        outOfStockKeys: result.outOfStockKeys
       });
     }
 

@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -13,7 +14,9 @@
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Jost:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Jost:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
   <!-- Meta Pixel Code -->
   <script>
@@ -43,6 +46,7 @@
       padding: 40px 16px;
       background: linear-gradient(180deg, #FAF7F2 0%, #F4ECE1 100%);
     }
+
     .return-card {
       width: 100%;
       max-width: 620px;
@@ -53,6 +57,7 @@
       padding: 32px 26px;
       text-align: center;
     }
+
     .return-icon {
       width: 68px;
       height: 68px;
@@ -64,41 +69,56 @@
       font-size: 2rem;
       font-weight: 700;
     }
+
     .return-icon.loading {
       background: #FEF3C7;
       color: #B45309;
       animation: pulseBadge 1.5s infinite;
     }
+
     .return-icon.paid {
       background: #D1FAE5;
       color: #047857;
     }
+
     .return-icon.failed {
       background: #FEE2E2;
       color: #B91C1C;
     }
+
     @keyframes pulseBadge {
-      0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.06); }
+
+      0%,
+      100% {
+        transform: scale(1);
+      }
+
+      50% {
+        transform: scale(1.06);
+      }
     }
+
     .return-title {
       font-family: var(--font-serif);
       font-size: 2rem;
       color: var(--maroon-dark);
       margin-bottom: 8px;
     }
+
     .return-sub {
       color: var(--charcoal-light);
       font-size: 0.95rem;
       margin-bottom: 22px;
       line-height: 1.5;
     }
+
     .return-actions {
       display: flex;
       flex-direction: column;
       gap: 10px;
       margin-top: 20px;
     }
+
     .btn-return-home {
       display: inline-flex;
       align-items: center;
@@ -112,9 +132,11 @@
       font-size: 0.95rem;
       transition: background 0.2s ease;
     }
+
     .btn-return-home:hover {
       background: var(--maroon-hover);
     }
+
     .btn-success-email {
       display: inline-flex;
       align-items: center;
@@ -130,17 +152,20 @@
       text-decoration: none;
       transition: background 0.2s ease, border-color 0.2s ease;
     }
+
     .btn-success-email:hover {
       background: #F4EAD9;
       border-color: #58104B;
     }
   </style>
 </head>
+
 <body>
   <header class="navbar">
     <div class="nav-container">
       <a href="index.html" class="nav-brand" aria-label="CB TRENDZ Home">
-        <img src="images/cb-trendz-logo.png" alt="CB TRENDZ | Ladies Fashion &amp; Accessories Official Logo" class="brand-logo-img" onerror="this.onerror=null; this.src='images/cb-trendz-logo-transparent.png';" />
+        <img src="images/cb-trendz-logo.png" alt="CB TRENDZ | Ladies Fashion &amp; Accessories Official Logo"
+          class="brand-logo-img" onerror="this.onerror=null; this.src='images/cb-trendz-logo-transparent.png';" />
       </a>
       <nav class="nav-menu">
         <a href="index.html" class="nav-item">← Back to Shop</a>
@@ -160,7 +185,7 @@
     (function () {
       const API_BASE = (window.location.protocol === 'file:' ||
         ((window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') &&
-         window.location.port && window.location.port !== '5000'))
+          window.location.port && window.location.port !== '5000'))
         ? 'http://localhost:5000'
         : '';
 
@@ -323,7 +348,7 @@
         try {
           localStorage.removeItem('cbtrendz_cart');
           localStorage.removeItem('cbtrendz_pending_order');
-        } catch (e) {}
+        } catch (e) { }
 
         card.innerHTML = `
           <div class="return-icon paid">✓</div>
@@ -436,6 +461,16 @@
             if (window.CBMetaTracker && data.verifiedPaid === true) {
               window.CBMetaTracker.trackVerifiedPurchase(data);
             }
+            if (data.verifiedPaid === true && Array.isArray(data.outOfStockKeys)) {
+              try {
+                var existingOos = JSON.parse(localStorage.getItem('cbtrendz_out_of_stock_keys') || '[]');
+                var oosSet = new Set(Array.isArray(existingOos) ? existingOos : []);
+                data.outOfStockKeys.forEach(function (k) {
+                  if (k) oosSet.add(String(k).toLowerCase());
+                });
+                localStorage.setItem('cbtrendz_out_of_stock_keys', JSON.stringify(Array.from(oosSet)));
+              } catch (e) { }
+            }
             renderPaid(data);
           } else if (data.status === 'PENDING') {
             renderPending(data);
@@ -457,4 +492,5 @@
   <script src="logo-sync.js"></script>
   <script src="meta-tracking.js?v=20261218"></script>
 </body>
+
 </html>

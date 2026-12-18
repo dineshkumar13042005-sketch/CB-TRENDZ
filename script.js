@@ -1020,6 +1020,93 @@ function loadStorage() {
 /* ============================================================
    4. FILTER, SORT & PAGINATION ENGINE
    ============================================================ */
+let outOfStockKeys = [];
+
+function loadLocalOutOfStockKeys() {
+  try {
+    const raw = localStorage.getItem('cbtrendz_out_of_stock_keys');
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed.map(k => String(k || '').trim().toLowerCase()).filter(Boolean) : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+function saveLocalOutOfStockKeys(keys) {
+  try {
+    localStorage.setItem('cbtrendz_out_of_stock_keys', JSON.stringify(keys));
+  } catch (e) { }
+}
+
+function getProductVariantKey(product, colorId) {
+  if (!product) return '';
+  if (product.colors && product.colors.length > 0) {
+    const cId = colorId || product.selectedColor || product.colors[0].id;
+    return `${product.id}:${String(cId).toLowerCase()}`;
+  }
+  return `${product.id}:default`;
+}
+
+function isVariantOutOfStock(productId, colorId) {
+  const p = PRODUCTS.find(prod => prod.id === parseInt(productId, 10));
+  if (!p) return false;
+  return outOfStockKeys.includes(getProductVariantKey(p, colorId));
+}
+
+function resolveClientItemVariantKey(item) {
+  if (!item || !item.id) return '';
+  const p = PRODUCTS.find(prod => prod.id === parseInt(item.id, 10));
+  if (!p) return '';
+  if (item.colorId) return `${p.id}:${String(item.colorId).toLowerCase()}`;
+  if (p.colors && p.colors.length > 0) {
+    const colorLower = String(item.color || '').trim().toLowerCase();
+    const nameLower = String(item.name || '').trim().toLowerCase();
+    const matched = p.colors.find(c =>
+      (colorLower && (c.id.toLowerCase() === colorLower || (c.name || '').toLowerCase() === colorLower)) ||
+      (nameLower && c.name && nameLower.includes(c.name.toLowerCase()))
+    );
+    return getProductVariantKey(p, matched ? matched.id : p.selectedColor);
+  }
+  return `${p.id}:default`;
+}
+
+function markLocalItemsOutOfStock(items) {
+  if (!Array.isArray(items) || items.length === 0) return;
+  const set = new Set(outOfStockKeys);
+  let changed = false;
+  items.forEach(item => {
+    const key = resolveClientItemVariantKey(item);
+    if (key && !set.has(key)) {
+      set.add(key);
+      changed = true;
+    }
+  });
+  if (changed) {
+    outOfStockKeys = Array.from(set);
+    saveLocalOutOfStockKeys(outOfStockKeys);
+    renderProducts();
+  }
+}
+
+async function fetchStockStatus() {
+  outOfStockKeys = loadLocalOutOfStockKeys();
+  try {
+    const res = await fetch(`${API_BASE}/api/stock`, { cache: 'no-store' });
+    if (res.ok) {
+      const data = await res.json();
+      if (data && Array.isArray(data.outOfStockKeys)) {
+        const merged = new Set([
+          ...outOfStockKeys,
+          ...data.outOfStockKeys.map(k => String(k || '').trim().toLowerCase()).filter(Boolean)
+        ]);
+        outOfStockKeys = Array.from(merged);
+        saveLocalOutOfStockKeys(outOfStockKeys);
+        renderProducts();
+      }
+    }
+  } catch (e) { }
+}
+
 function getFilteredProducts() {
   return PRODUCTS.filter(p => {
     // 1. Category Filter
@@ -1088,13 +1175,17 @@ function renderProducts() {
   grid.innerHTML = pageProducts.map(p => {
     const isWish = wishlist.includes(p.id);
     const activeColorObj = p.colors ? p.colors.find(c => c.id === (p.selectedColor || p.colors[0].id)) : null;
+    const activeColorId = activeColorObj ? activeColorObj.id : 'default';
+    const isOOS = isVariantOutOfStock(p.id, activeColorId);
     const currentPrimary = activeColorObj ? activeColorObj.image : p.image;
 
     return `
-      <article class="product-card" data-id="${p.id}">
+      <article class="product-card ${isOOS ? 'is-out-of-stock' : ''}" data-id="${p.id}">
         <!-- Image Thumbnail -->
         <div class="product-thumb">
-          ${p.badge || p.isBestSeller ? `<span class="product-badge ${p.badgeType === 'our-choice' ? 'badge-our-choice' : (p.badgeType === 'best-choice' ? 'badge-best-choice' : 'badge-bestseller')}">${p.badgeType ? '✦' : '★'} ${p.badge || 'Best Seller'}</span>` : ''}
+          ${isOOS
+            ? `<span class="product-badge badge-outofstock">Out of Stock</span>`
+            : (p.badge || p.isBestSeller ? `<span class="product-badge ${p.badgeType === 'our-choice' ? 'badge-our-choice' : (p.badgeType === 'best-choice' ? 'badge-best-choice' : 'badge-bestseller')}">${p.badgeType ? '✦' : '★'} ${p.badge || 'Best Seller'}</span>` : '')}
           <img src="${currentPrimary}" alt="${p.name}${activeColorObj ? ' (' + activeColorObj.name + ')' : ''} — CB TRENDZ Saree Collection" loading="lazy" style="object-position: center center; object-fit: cover;" onerror="this.onerror=null; this.src='images/saree1.jpg';" />
           <button class="product-wish-btn ${isWish ? 'active' : ''}" data-id="${p.id}" aria-label="Add ${p.name} to wishlist" title="Add to wishlist">
             ${isWish ? '♥' : '♡'}
@@ -1113,23 +1204,27 @@ function renderProducts() {
 
           <div class="product-price-line">
             <span class="price-now">${formatINR(p.price)}</span>
-            ${p.stockLeft ? `<span class="stock-left-pill">Only ${p.stockLeft} left</span>` : ''}
+            ${p.stockLeft && !isOOS ? `<span class="stock-left-pill">Only ${p.stockLeft} left</span>` : ''}
           </div>
 
           <!-- Side-by-side Add to Cart | Buy Now Buttons -->
           <div class="product-btn-group">
-            <button class="btn-card-cart" data-id="${p.id}" aria-label="Add ${p.name} to cart">
-              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"></path>
-                <line x1="3" y1="6" x2="21" y2="6"></line>
-                <path d="M16 10a4 4 0 01-8 0"></path>
-              </svg>
-              <span>Add to Cart</span>
-            </button>
-            <button class="btn-card-buynow" data-id="${p.id}">
-              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-              <span>Buy Now</span>
-            </button>
+            ${isOOS ? `
+              <button type="button" class="btn-card-outofstock" disabled aria-disabled="true">Out of Stock</button>
+            ` : `
+              <button class="btn-card-cart" data-id="${p.id}" aria-label="Add ${p.name} to cart">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"></path>
+                  <line x1="3" y1="6" x2="21" y2="6"></line>
+                  <path d="M16 10a4 4 0 01-8 0"></path>
+                </svg>
+                <span>Add to Cart</span>
+              </button>
+              <button class="btn-card-buynow" data-id="${p.id}">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                <span>Buy Now</span>
+              </button>
+            `}
           </div>
         </div>
       </article>
@@ -1254,11 +1349,26 @@ function addToCart(productId) {
   const product = PRODUCTS.find(p => p.id === productId);
   if (!product) return;
 
-  const existing = cart.find(item => item.id === productId);
+  const activeColor = product.colors
+    ? product.colors.find(c => c.id === (product.selectedColor || product.colors[0].id))
+    : null;
+  const activeColorId = activeColor ? activeColor.id : 'default';
+
+  if (isVariantOutOfStock(productId, activeColorId)) {
+    showToast(activeColor ? `${activeColor.name} is Out of Stock. Try another color!` : 'This saree is currently Out of Stock');
+    return;
+  }
+
+  const existing = cart.find(item => item.id === productId && (item.colorId || 'default') === activeColorId);
   if (existing) {
     existing.quantity += 1;
   } else {
-    cart.push({ id: productId, quantity: 1 });
+    cart.push({
+      id: productId,
+      quantity: 1,
+      colorId: activeColorId,
+      colorName: activeColor ? activeColor.name : undefined
+    });
   }
 
   saveStorage();
@@ -1467,14 +1577,8 @@ function selectProductColor(productId, colorId) {
     openQuickView(productId);
   }
 
-  // 2. Update the product card on the shop page
-  const card = document.querySelector(`.product-card[data-id="${productId}"]`);
-  if (card) {
-    const cardImg = card.querySelector('.product-thumb img');
-    if (cardImg) {
-      cardImg.src = col.image || col.images[0];
-    }
-  }
+  // 2. Re-render shop cards so badge/stock state matches the selected color
+  renderProducts();
 }
 
 function openQuickView(productId) {
@@ -1488,6 +1592,8 @@ function openQuickView(productId) {
   currentQvProductId = productId;
   currentQvIndex = 0;
   const activeColorObj = p.colors ? p.colors.find(c => c.id === (p.selectedColor || p.colors[0].id)) : null;
+  const activeColorId = activeColorObj ? activeColorObj.id : 'default';
+  const isOOS = isVariantOutOfStock(p.id, activeColorId);
   const currentImages = activeColorObj ? activeColorObj.images : p.images;
   const currentPrimary = activeColorObj ? activeColorObj.image : p.image;
   const hasMultipleImages = currentImages && currentImages.length > 1;
@@ -1517,23 +1623,28 @@ function openQuickView(productId) {
       </div>
     `}
     <div class="modal-details-box">
-      ${p.badge || p.isBestSeller ? `<span class="modal-badge-tag ${p.badgeType === 'our-choice' ? 'badge-our-choice' : (p.badgeType === 'best-choice' ? 'badge-best-choice' : 'badge-bestseller')}">${p.badgeType ? '✦' : '★'} ${p.badge || 'Best Seller'}</span>` : ''}
+      ${isOOS
+        ? `<span class="modal-badge-tag badge-outofstock">Out of Stock</span>`
+        : (p.badge || p.isBestSeller ? `<span class="modal-badge-tag ${p.badgeType === 'our-choice' ? 'badge-our-choice' : (p.badgeType === 'best-choice' ? 'badge-best-choice' : 'badge-bestseller')}">${p.badgeType ? '✦' : '★'} ${p.badge || 'Best Seller'}</span>` : '')}
       <h2 class="modal-title">${p.name}</h2>
 
       <div class="modal-price-line">
         <span class="modal-price-now">${formatINR(p.price)}</span>
-        ${p.stockLeft ? `<span class="stock-left-pill">Only ${p.stockLeft} left</span>` : ''}
+        ${p.stockLeft && !isOOS ? `<span class="stock-left-pill">Only ${p.stockLeft} left</span>` : ''}
       </div>
 
       ${p.colors && p.colors.length > 1 ? `
         <div class="modal-color-picker">
           <span class="modal-color-label">Available Colors:</span>
           <div class="modal-color-options">
-            ${p.colors.map(c => `
-              <button type="button" class="qv-color-btn ${c.id === (p.selectedColor || p.colors[0].id) ? 'active' : ''}" data-id="${p.id}" data-color="${c.id}" onclick="selectProductColor(${p.id}, '${c.id}')" title="${c.name}" aria-label="${c.name}">
+            ${p.colors.map(c => {
+              const cOOS = isVariantOutOfStock(p.id, c.id);
+              return `
+              <button type="button" class="qv-color-btn ${c.id === (p.selectedColor || p.colors[0].id) ? 'active' : ''} ${cOOS ? 'is-oos-swatch' : ''}" data-id="${p.id}" data-color="${c.id}" onclick="selectProductColor(${p.id}, '${c.id}')" title="${c.name}${cOOS ? ' (Out of Stock)' : ''}" aria-label="${c.name}${cOOS ? ' Out of Stock' : ''}">
                 <span class="qv-color-circle" style="background: ${c.hex}; border: 2.5px solid ${c.borderHex || '#D4AF70'};"></span>
               </button>
-            `).join('')}
+            `;
+            }).join('')}
           </div>
         </div>
       ` : ''}
@@ -1541,20 +1652,24 @@ function openQuickView(productId) {
       <p class="modal-desc-text">${p.description || ''}</p>
 
       <div class="modal-actions">
-        <div class="modal-primary-actions">
-          <button type="button" class="btn-modal-addcart btn-card-cart" onclick="addToCart(${p.id}); closeQuickView();" aria-label="Add ${p.name} to cart">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"></path>
-              <line x1="3" y1="6" x2="21" y2="6"></line>
-              <path d="M16 10a4 4 0 01-8 0"></path>
-            </svg>
-            <span>Add to Cart</span>
-          </button>
-          <button class="btn-modal-buynow btn-card-buynow" onclick="buyNowSingleProduct(${p.id}); closeQuickView();">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-            <span>Buy Now</span>
-          </button>
-        </div>
+        ${isOOS ? `
+          <button type="button" class="btn-card-outofstock" disabled aria-disabled="true">Out of Stock</button>
+        ` : `
+          <div class="modal-primary-actions">
+            <button type="button" class="btn-modal-addcart btn-card-cart" onclick="addToCart(${p.id}); closeQuickView();" aria-label="Add ${p.name} to cart">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"></path>
+                <line x1="3" y1="6" x2="21" y2="6"></line>
+                <path d="M16 10a4 4 0 01-8 0"></path>
+              </svg>
+              <span>Add to Cart</span>
+            </button>
+            <button class="btn-modal-buynow btn-card-buynow" onclick="buyNowSingleProduct(${p.id}); closeQuickView();">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+              <span>Buy Now</span>
+            </button>
+          </div>
+        `}
         <button type="button" class="btn-modal-share" onclick="shareQuickViewProduct(${p.id})" aria-label="Share ${p.name}">
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="18" cy="5" r="3"></circle>
@@ -2138,6 +2253,7 @@ function initSideSupport() {
    10. APPLICATION INITIALIZATION
    ============================================================ */
 function initApp() {
+  outOfStockKeys = loadLocalOutOfStockKeys();
   loadStorage();
   updateCartUI();
   updateWishlistUI();
@@ -2145,6 +2261,7 @@ function initApp() {
   initEvents();
   initLogoUploader();
   initSideSupport();
+  fetchStockStatus();
   fetchGatewayConfig();
   checkReturnedOrder();
 
@@ -2678,6 +2795,11 @@ function buyNowSingleProduct(productId) {
   const p = PRODUCTS.find(item => item.id === productId);
   if (!p) return;
   const activeColor = p.colors ? p.colors.find(c => c.id === (p.selectedColor || p.colors[0].id)) : null;
+  const activeColorId = activeColor ? activeColor.id : 'default';
+  if (isVariantOutOfStock(productId, activeColorId)) {
+    showToast(activeColor ? `${activeColor.name} is Out of Stock. Try another color!` : 'This saree is currently Out of Stock');
+    return;
+  }
   const itemName = activeColor ? `${p.name} - ${activeColor.name}` : p.name;
   const itemImg = activeColor ? activeColor.image : p.image;
   currentCheckoutItems = [{
@@ -2686,6 +2808,7 @@ function buyNowSingleProduct(productId) {
     name: itemName,
     price: p.price,
     image: itemImg,
+    colorId: activeColorId,
     color: activeColor ? activeColor.name : undefined
   }];
   // Opens Step 1 with saree details, price breakdown, and delivery form
@@ -2698,15 +2821,23 @@ function openCheckoutModal() {
     showToast('Your bag is empty! Click "Buy Now" on any saree.');
     return;
   }
+  const oosCartItem = cart.find(item => isVariantOutOfStock(item.id, item.colorId || 'default'));
+  if (oosCartItem) {
+    showToast('An item in your bag is now Out of Stock. Please remove it or pick another color.');
+    return;
+  }
   closeCartDrawer();
   currentCheckoutItems = cart.map(item => {
     const p = PRODUCTS.find(prod => prod.id === item.id);
+    const col = p && p.colors ? p.colors.find(c => c.id === (item.colorId || p.selectedColor || p.colors[0].id)) : null;
     return {
       id: item.id,
       quantity: item.quantity,
-      name: p ? p.name : 'Saree',
+      name: p ? (col ? `${p.name} - ${col.name}` : p.name) : 'Saree',
       price: p ? p.price : 0,
-      image: p ? p.image : 'images/saree1.jpg'
+      image: col ? col.image : (p ? p.image : 'images/saree1.jpg'),
+      colorId: col ? col.id : (item.colorId || 'default'),
+      color: col ? col.name : item.colorName
     };
   });
 
@@ -2904,6 +3035,7 @@ function executeOrderConfirmation(paymentResult) {
 
   if (window.CBMetaTracker && paymentResult && paymentResult.verifiedPaid === true) {
     window.CBMetaTracker.trackVerifiedPurchase(paymentResult);
+    markLocalItemsOutOfStock(items);
   }
 
   const orderId = paymentResult?.orderId || orderData?.orderId || currentCashfreeOrder?.orderId || ('CBT-' + Math.floor(100000 + Math.random() * 900000));
