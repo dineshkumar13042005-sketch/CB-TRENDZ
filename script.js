@@ -39,6 +39,7 @@ const PRODUCTS = [
     name: 'Semi silk Saree',
     price: 850,
     category: 'silk',
+    stockLeft: 4,
     image: 'images/Teal and Gold Banarasi Saree Fold.png',
     description: 'Traditional off-white Kerala Kasavu cotton saree featuring a vibrant bottle green border with delicate golden thread accents.'
   },
