@@ -1018,6 +1018,62 @@ function loadStorage() {
 /* ============================================================
    4. FILTER, SORT & PAGINATION ENGINE
    ============================================================ */
+let outOfStockIds = [];
+
+function loadLocalOutOfStock() {
+  try {
+    const raw = localStorage.getItem('cbtrendz_out_of_stock');
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed.map(id => parseInt(id, 10)).filter(Boolean) : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+function saveLocalOutOfStock(ids) {
+  try {
+    localStorage.setItem('cbtrendz_out_of_stock', JSON.stringify(ids));
+  } catch (e) { }
+}
+
+function isProductOutOfStock(productId) {
+  return outOfStockIds.includes(parseInt(productId, 10));
+}
+
+function markLocalItemsOutOfStock(items) {
+  if (!Array.isArray(items) || items.length === 0) return;
+  const set = new Set(outOfStockIds);
+  let changed = false;
+  items.forEach(item => {
+    const id = parseInt(item && item.id, 10);
+    if (id > 0 && !set.has(id)) {
+      set.add(id);
+      changed = true;
+    }
+  });
+  if (changed) {
+    outOfStockIds = Array.from(set);
+    saveLocalOutOfStock(outOfStockIds);
+    renderProducts();
+  }
+}
+
+async function fetchStockStatus() {
+  outOfStockIds = loadLocalOutOfStock();
+  try {
+    const res = await fetch(`${API_BASE}/api/stock`, { cache: 'no-store' });
+    if (res.ok) {
+      const data = await res.json();
+      if (data && Array.isArray(data.outOfStockIds)) {
+        const merged = new Set([...outOfStockIds, ...data.outOfStockIds.map(id => parseInt(id, 10)).filter(Boolean)]);
+        outOfStockIds = Array.from(merged);
+        saveLocalOutOfStock(outOfStockIds);
+        renderProducts();
+      }
+    }
+  } catch (e) { }
+}
+
 function getFilteredProducts() {
   return PRODUCTS.filter(p => {
     // 1. Category Filter
@@ -1082,20 +1138,29 @@ function renderProducts() {
   const startIndex = (currentPage - 1) * STORE_CONFIG.itemsPerPage;
   const pageProducts = filtered.slice(startIndex, startIndex + STORE_CONFIG.itemsPerPage);
 
-  // Render Product Cards (Clean, luxury presentation with Only Buy Now button)
+  // Render Product Cards (Clean, luxury presentation with Add to Cart | Buy Now)
   grid.innerHTML = pageProducts.map(p => {
     const isWish = wishlist.includes(p.id);
+    const isOOS = isProductOutOfStock(p.id);
     const activeColorObj = p.colors ? p.colors.find(c => c.id === (p.selectedColor || p.colors[0].id)) : null;
     const currentPrimary = activeColorObj ? activeColorObj.image : p.image;
 
     return `
-      <article class="product-card" data-id="${p.id}">
+      <article class="product-card ${isOOS ? 'is-out-of-stock' : ''}" data-id="${p.id}">
         <!-- Image Thumbnail -->
         <div class="product-thumb">
-          ${p.badge || p.isBestSeller ? `<span class="product-badge ${p.badgeType === 'our-choice' ? 'badge-our-choice' : (p.badgeType === 'best-choice' ? 'badge-best-choice' : 'badge-bestseller')}">${p.badgeType ? '✦' : '★'} ${p.badge || 'Best Seller'}</span>` : ''}
+          ${isOOS
+            ? `<span class="product-badge badge-outofstock">Out of Stock</span>`
+            : (p.badge || p.isBestSeller ? `<span class="product-badge ${p.badgeType === 'our-choice' ? 'badge-our-choice' : (p.badgeType === 'best-choice' ? 'badge-best-choice' : 'badge-bestseller')}">${p.badgeType ? '✦' : '★'} ${p.badge || 'Best Seller'}</span>` : '')}
           <img src="${currentPrimary}" alt="${p.name}${activeColorObj ? ' (' + activeColorObj.name + ')' : ''} — CB TRENDZ Saree Collection" loading="lazy" style="object-position: center center; object-fit: cover;" onerror="this.onerror=null; this.src='images/saree1.jpg';" />
           <button class="product-wish-btn ${isWish ? 'active' : ''}" data-id="${p.id}" aria-label="Add ${p.name} to wishlist" title="Add to wishlist">
             ${isWish ? '♥' : '♡'}
+          </button>
+          <button type="button" class="product-view-btn" data-id="${p.id}" onclick="event.stopPropagation(); openQuickView(${p.id});" aria-label="Quick view ${p.name}" title="View Saree">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+              <circle cx="12" cy="12" r="3"></circle>
+            </svg>
           </button>
         </div>
 
@@ -1109,18 +1174,22 @@ function renderProducts() {
 
           <!-- Side-by-side Add to Cart | Buy Now Buttons -->
           <div class="product-btn-group">
-            <button class="btn-card-cart" data-id="${p.id}" aria-label="Add ${p.name} to cart">
-              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"></path>
-                <line x1="3" y1="6" x2="21" y2="6"></line>
-                <path d="M16 10a4 4 0 01-8 0"></path>
-              </svg>
-              <span>Add to Cart</span>
-            </button>
-            <button class="btn-card-buynow" data-id="${p.id}">
-              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-              <span>Buy Now</span>
-            </button>
+            ${isOOS ? `
+              <button type="button" class="btn-card-outofstock" disabled aria-disabled="true">Out of Stock</button>
+            ` : `
+              <button class="btn-card-cart" data-id="${p.id}" aria-label="Add ${p.name} to cart">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"></path>
+                  <line x1="3" y1="6" x2="21" y2="6"></line>
+                  <path d="M16 10a4 4 0 01-8 0"></path>
+                </svg>
+                <span>Add to Cart</span>
+              </button>
+              <button class="btn-card-buynow" data-id="${p.id}">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                <span>Buy Now</span>
+              </button>
+            `}
           </div>
         </div>
       </article>
@@ -1244,6 +1313,10 @@ function renderPagination(totalPages) {
 function addToCart(productId) {
   const product = PRODUCTS.find(p => p.id === productId);
   if (!product) return;
+  if (isProductOutOfStock(productId)) {
+    showToast('Sorry, this saree is currently Out of Stock');
+    return;
+  }
 
   const existing = cart.find(item => item.id === productId);
   if (existing) {
@@ -1255,18 +1328,8 @@ function addToCart(productId) {
   saveStorage();
   updateCartUI();
 
-  if (typeof fbq === 'function') {
-    const activeColor = product.colors
-      ? product.colors.find(c => c.id === (product.selectedColor || product.colors[0].id))
-      : null;
-    fbq('track', 'AddToCart', {
-      content_ids: [String(product.id)],
-      content_name: activeColor ? `${product.name} (${activeColor.name})` : product.name,
-      content_type: 'product',
-      content_category: product.category || 'sarees',
-      value: Number(product.price) || 0,
-      currency: 'INR'
-    });
+  if (window.CBMetaTracker) {
+    window.CBMetaTracker.trackAddToCart(product, 1);
   }
   showToast(`✓ "${product.name}" added to bag!`);
   openCartDrawer();
@@ -1518,7 +1581,9 @@ function openQuickView(productId) {
       </div>
     `}
     <div class="modal-details-box">
-      ${p.badge || p.isBestSeller ? `<span class="modal-badge-tag ${p.badgeType === 'our-choice' ? 'badge-our-choice' : (p.badgeType === 'best-choice' ? 'badge-best-choice' : 'badge-bestseller')}">${p.badgeType ? '✦' : '★'} ${p.badge || 'Best Seller'}</span>` : ''}
+      ${isProductOutOfStock(p.id)
+        ? `<span class="modal-badge-tag badge-outofstock">Out of Stock</span>`
+        : (p.badge || p.isBestSeller ? `<span class="modal-badge-tag ${p.badgeType === 'our-choice' ? 'badge-our-choice' : (p.badgeType === 'best-choice' ? 'badge-best-choice' : 'badge-bestseller')}">${p.badgeType ? '✦' : '★'} ${p.badge || 'Best Seller'}</span>` : '')}
       <h2 class="modal-title">${p.name}</h2>
 
       <div class="modal-price-line">
@@ -1541,20 +1606,24 @@ function openQuickView(productId) {
       <p class="modal-desc-text">${p.description || ''}</p>
 
       <div class="modal-actions">
-        <div class="modal-primary-actions">
-          <button type="button" class="btn-modal-addcart btn-card-cart" onclick="addToCart(${p.id}); closeQuickView();" aria-label="Add ${p.name} to cart">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"></path>
-              <line x1="3" y1="6" x2="21" y2="6"></line>
-              <path d="M16 10a4 4 0 01-8 0"></path>
-            </svg>
-            <span>Add to Cart</span>
-          </button>
-          <button class="btn-modal-buynow btn-card-buynow" onclick="buyNowSingleProduct(${p.id}); closeQuickView();">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-            <span>Buy Now</span>
-          </button>
-        </div>
+        ${isProductOutOfStock(p.id) ? `
+          <button type="button" class="btn-card-outofstock" disabled aria-disabled="true">Out of Stock</button>
+        ` : `
+          <div class="modal-primary-actions">
+            <button type="button" class="btn-modal-addcart btn-card-cart" onclick="addToCart(${p.id}); closeQuickView();" aria-label="Add ${p.name} to cart">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"></path>
+                <line x1="3" y1="6" x2="21" y2="6"></line>
+                <path d="M16 10a4 4 0 01-8 0"></path>
+              </svg>
+              <span>Add to Cart</span>
+            </button>
+            <button class="btn-modal-buynow btn-card-buynow" onclick="buyNowSingleProduct(${p.id}); closeQuickView();">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+              <span>Buy Now</span>
+            </button>
+          </div>
+        `}
         <button type="button" class="btn-modal-share" onclick="shareQuickViewProduct(${p.id})" aria-label="Share ${p.name}">
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="18" cy="5" r="3"></circle>
@@ -1571,6 +1640,9 @@ function openQuickView(productId) {
 
   modal.classList.add('open');
   document.body.classList.add('no-scroll');
+  if (window.CBMetaTracker) {
+    window.CBMetaTracker.trackViewContent(p);
+  }
 }
 
 function selectQuickViewImage(productId, index) {
@@ -1608,6 +1680,9 @@ function closeQuickView() {
   const modal = document.getElementById('quick-view-overlay');
   if (modal) modal.classList.remove('open');
   document.body.classList.remove('no-scroll');
+  if (window.CBMetaTracker) {
+    window.CBMetaTracker.resetViewContentGuard();
+  }
 }
 
 async function shareQuickViewProduct(productId) {
@@ -2132,6 +2207,7 @@ function initSideSupport() {
    10. APPLICATION INITIALIZATION
    ============================================================ */
 function initApp() {
+  outOfStockIds = loadLocalOutOfStock();
   loadStorage();
   updateCartUI();
   updateWishlistUI();
@@ -2139,6 +2215,7 @@ function initApp() {
   initEvents();
   initLogoUploader();
   initSideSupport();
+  fetchStockStatus();
   fetchGatewayConfig();
   checkReturnedOrder();
 
@@ -2656,6 +2733,10 @@ function backToDetailsStep() {
 function buyNowSingleProduct(productId) {
   const p = PRODUCTS.find(item => item.id === productId);
   if (!p) return;
+  if (isProductOutOfStock(productId)) {
+    showToast('Sorry, this saree is currently Out of Stock');
+    return;
+  }
   const activeColor = p.colors ? p.colors.find(c => c.id === (p.selectedColor || p.colors[0].id)) : null;
   const itemName = activeColor ? `${p.name} - ${activeColor.name}` : p.name;
   const itemImg = activeColor ? activeColor.image : p.image;
@@ -2668,6 +2749,9 @@ function buyNowSingleProduct(productId) {
     color: activeColor ? activeColor.name : undefined
   }];
   // Opens Step 1 with saree details, price breakdown, and delivery form
+  if (window.CBMetaTracker) {
+    window.CBMetaTracker.trackInitiateCheckout(currentCheckoutItems);
+  }
   openCheckoutModalWithItems(currentCheckoutItems);
 }
 
@@ -2688,6 +2772,10 @@ function openCheckoutModal() {
       image: p ? p.image : 'images/saree1.jpg'
     };
   });
+
+  if (window.CBMetaTracker) {
+    window.CBMetaTracker.trackInitiateCheckout(currentCheckoutItems);
+  }
   openCheckoutModalWithItems(currentCheckoutItems);
 }
 
@@ -2780,6 +2868,9 @@ function openCheckoutModalWithItems(items) {
 
   modal.classList.add('open');
   document.body.classList.add('no-scroll');
+  if (window.CBMetaTracker) {
+    window.CBMetaTracker.trackViewContent(p);
+  }
 }
 
 function closeCheckoutModal() {
@@ -2875,6 +2966,11 @@ function executeOrderConfirmation(paymentResult) {
 
   isOrderConfirmed = true;
   stopPaymentStatusPolling();
+
+  if (window.CBMetaTracker && paymentResult && paymentResult.verifiedPaid === true) {
+    window.CBMetaTracker.trackVerifiedPurchase(paymentResult);
+    markLocalItemsOutOfStock(items);
+  }
 
   const orderId = paymentResult?.orderId || orderData?.orderId || currentCashfreeOrder?.orderId || ('CBT-' + Math.floor(100000 + Math.random() * 900000));
   const paymentId = paymentResult?.paymentId || orderData?.paymentId || ('cf_pay_' + Date.now().toString(36));

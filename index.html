@@ -60,7 +60,7 @@
       ]
     }
   </script>
-  <link rel="stylesheet" href="style.css?v=20261218" />
+  <link rel="stylesheet" href="style.css?v=20261218_3" />
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -74,7 +74,7 @@
     !function (f, b, e, v, n, t, s) {
       if (f.fbq) return; n = f.fbq = function () {
         n.callMethod ?
-        n.callMethod.apply(n, arguments) : n.queue.push(arguments)
+          n.callMethod.apply(n, arguments) : n.queue.push(arguments)
       };
       if (!f._fbq) f._fbq = n; n.push = n; n.loaded = !0; n.version = '2.0';
       n.queue = []; t = b.createElement(e); t.async = !0;
@@ -83,7 +83,7 @@
     }(window, document, 'script',
       'https://connect.facebook.net/en_US/fbevents.js');
     fbq('init', '1829985838208587');
-    fbq('track', 'PageView');
+    window.__cbMetaPixelInited = true;
   </script>
   <noscript><img height="1" width="1" style="display:none"
       src="https://www.facebook.com/tr?id=1829985838208587&ev=PageView&noscript=1" /></noscript>
@@ -679,8 +679,8 @@
                   </div>
                   <div class="form-group">
                     <label for="cust-state">State *</label>
-                    <input type="text" id="cust-state" name="customer_state_name" list="india-states-list" autocomplete="off" required
-                      placeholder="e.g. Tamil Nadu" />
+                    <input type="text" id="cust-state" name="customer_state_name" list="india-states-list"
+                      autocomplete="off" required placeholder="e.g. Tamil Nadu" />
                     <datalist id="india-states-list">
                       <option value="Tamil Nadu"></option>
                       <option value="Kerala"></option>
@@ -733,10 +733,12 @@
     <div class="side-support-card" id="side-support-card" role="dialog" aria-label="CB TRENDZ Customer Support" hidden>
       <div class="side-support-card-header">
         <span>Need Help?</span>
-        <button type="button" class="side-support-close" id="side-support-close" aria-label="Close support menu">✕</button>
+        <button type="button" class="side-support-close" id="side-support-close"
+          aria-label="Close support menu">✕</button>
       </div>
       <div class="side-support-links">
-        <a href="https://wa.me/918778522690?text=Hello%20CB%20Trendz!%20I%20need%20help%20with%20a%20saree." target="_blank" rel="noopener noreferrer" class="side-support-link side-support-wa">
+        <a href="https://wa.me/918778522690?text=Hello%20CB%20Trendz!%20I%20need%20help%20with%20a%20saree."
+          target="_blank" rel="noopener noreferrer" class="side-support-link side-support-wa">
           <span>💬</span>
           <div>
             <strong>WhatsApp Support</strong>
@@ -759,10 +761,14 @@
         </a>
       </div>
     </div>
-    <button type="button" class="side-support-btn" id="side-support-btn" aria-label="Need Help? Customer Support" aria-expanded="false" title="Need Help?">
-      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <button type="button" class="side-support-btn" id="side-support-btn" aria-label="Need Help? Customer Support"
+      aria-expanded="false" title="Need Help?">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M3 18v-6a9 9 0 0 1 18 0v6"></path>
-        <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"></path>
+        <path
+          d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z">
+        </path>
       </svg>
       <span class="side-support-label">Need Help?</span>
     </button>
@@ -827,7 +833,8 @@
   <!-- QR Code Engine & Main JavaScript File -->
   <script src="qrious.min.js"></script>
   <script src="logo-sync.js"></script>
-  <script src="script.js?v=20261218_3"></script>
+  <script src="meta-tracking.js?v=20261218"></script>
+  <script src="script.js?v=20261218_6"></script>
 </body>
 
 </html>

@@ -14,6 +14,7 @@ const {
   fetchCashfreeOrderAndPayments,
   verifyAndNotifyCashfreeOrder
 } = require('./_cashfree');
+const { extractRequestMeta } = require('./_meta_capi');
 
 module.exports = async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
@@ -74,7 +75,8 @@ module.exports = async function handler(req, res) {
 
     if (orderData.order_status === 'PAID') {
       const result = await verifyAndNotifyCashfreeOrder(orderData, paymentsList, {
-        siteOrigin: resolveSiteOrigin(req)
+        siteOrigin: resolveSiteOrigin(req),
+        reqMeta: extractRequestMeta(req)
       });
 
       if (!result.verified) {
@@ -89,6 +91,7 @@ module.exports = async function handler(req, res) {
 
       return res.status(200).json({
         success: true,
+        verifiedPaid: true,
         status: 'PAID',
         orderId: result.orderId,
         cfOrderId: result.cfOrderId,
@@ -108,7 +111,8 @@ module.exports = async function handler(req, res) {
         order_tags: result.order_tags,
         customer_details: result.customer_details,
         whatsappNotification: result.whatsappNotification,
-        emailNotification: result.emailNotification
+        emailNotification: result.emailNotification,
+        metaPurchase: result.metaPurchase
       });
     }
 

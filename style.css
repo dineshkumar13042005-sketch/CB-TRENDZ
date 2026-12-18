@@ -1413,6 +1413,34 @@ ul {
   pointer-events: none;
 }
 
+.badge-outofstock {
+  background: #4A3B40;
+  color: #FFFFFF;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.product-card.is-out-of-stock .product-thumb img {
+  opacity: 0.72;
+  filter: grayscale(22%);
+}
+
+.btn-card-outofstock {
+  grid-column: 1 / -1;
+  width: 100%;
+  padding: 11px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid #D5CCC2;
+  background: #EFEAE4;
+  color: #7A706B;
+  font-size: 0.86rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  cursor: not-allowed;
+}
+
 .badge-new {
   background-color: var(--badge-green);
 }
@@ -1455,6 +1483,34 @@ ul {
   color: #FF385C;
   background: #FFFFFF;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+}
+
+/* Quick View Eye Icon Button (Bottom-Right of Saree Image) */
+.product-view-btn {
+  position: absolute;
+  bottom: 10px;
+  right: 10px;
+  z-index: 2;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: rgba(43, 6, 30, 0.72);
+  backdrop-filter: blur(4px);
+  border: 1px solid rgba(212, 175, 112, 0.7);
+  color: #FFF3D1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.28);
+  transition: transform var(--transition), background var(--transition), border-color var(--transition), color var(--transition);
+}
+
+.product-view-btn:hover {
+  transform: scale(1.1);
+  background: var(--maroon-primary);
+  border-color: var(--gold);
+  color: #FFFFFF;
 }
 
 /* Card Details */

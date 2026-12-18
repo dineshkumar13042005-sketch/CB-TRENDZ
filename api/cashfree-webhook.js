@@ -18,6 +18,7 @@ const {
   fetchCashfreeOrderAndPayments,
   verifyAndNotifyCashfreeOrder
 } = require('./_cashfree');
+const { extractRequestMeta } = require('./_meta_capi');
 
 function readRawBody(req) {
   return new Promise((resolve, reject) => {
@@ -112,7 +113,8 @@ async function handler(req, res) {
     }
 
     const verified = await verifyAndNotifyCashfreeOrder(fetched.orderData, fetched.paymentsList, {
-      siteOrigin: resolveSiteOrigin(req)
+      siteOrigin: resolveSiteOrigin(req),
+      reqMeta: extractRequestMeta(req)
     });
 
     return res.status(200).json({

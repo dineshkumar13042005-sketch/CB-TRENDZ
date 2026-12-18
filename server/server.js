@@ -35,6 +35,9 @@ const {
   fetchCashfreeOrderAndPayments,
   verifyAndNotifyCashfreeOrder
 } = require('../api/_cashfree');
+const { extractRequestMeta } = require('../api/_meta_capi');
+const metaCapiHandler = require('../api/meta-capi');
+const stockHandler = require('../api/stock');
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -452,6 +455,7 @@ app.get('/api/cashfree/order-status/:orderId', async (req, res) => {
           if (orderData.order_status === 'PAID') {
             const verified = await verifyAndNotifyCashfreeOrder(orderData, paymentsList, {
               siteOrigin: resolveSiteOrigin(req),
+              reqMeta: extractRequestMeta(req),
               localItems: order.items,
               localCustomer: order.customer,
               orderCreatedAt: order.createdAt
@@ -483,6 +487,7 @@ app.get('/api/cashfree/order-status/:orderId', async (req, res) => {
 
             return res.json({
               success: true,
+              verifiedPaid: true,
               status: 'PAID',
               orderId: order.orderId,
               paymentId: order.paymentId,
@@ -493,7 +498,8 @@ app.get('/api/cashfree/order-status/:orderId', async (req, res) => {
               order_tags: orderData.order_tags || null,
               customer_details: orderData.customer_details || null,
               whatsappNotification: verified.whatsappNotification,
-              emailNotification: verified.emailNotification
+              emailNotification: verified.emailNotification,
+              metaPurchase: verified.metaPurchase
             });
           } else if (orderData.order_status === 'EXPIRED' || orderData.order_status === 'TERMINATED') {
             order.paymentStatus = 'FAILED';
@@ -873,6 +879,18 @@ app.all('/api/verify-payment', (req, res) => {
   }
   return app._router.handle({ ...req, method: 'GET', url: `/api/cashfree/order-status/${encodeURIComponent(orderId)}` }, res);
 });
+
+/**
+ * POST /api/meta-capi
+ * Server-side Meta Conversions API bridge for deduplicated browser events
+ */
+app.post('/api/meta-capi', (req, res) => metaCapiHandler(req, res));
+
+/**
+ * GET /api/stock
+ * Returns current out-of-stock saree IDs
+ */
+app.get('/api/stock', (req, res) => stockHandler(req, res));
 
 /**
  * Start the Server

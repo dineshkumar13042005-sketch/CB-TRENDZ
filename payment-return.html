@@ -15,6 +15,25 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Jost:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
+  <!-- Meta Pixel Code -->
+  <script>
+    !function (f, b, e, v, n, t, s) {
+      if (f.fbq) return; n = f.fbq = function () {
+        n.callMethod ?
+          n.callMethod.apply(n, arguments) : n.queue.push(arguments)
+      };
+      if (!f._fbq) f._fbq = n; n.push = n; n.loaded = !0; n.version = '2.0';
+      n.queue = []; t = b.createElement(e); t.async = !0;
+      t.src = v; s = b.getElementsByTagName(e)[0];
+      s.parentNode.insertBefore(t, s)
+    }(window, document, 'script',
+      'https://connect.facebook.net/en_US/fbevents.js');
+    fbq('init', '1829985838208587');
+    window.__cbMetaPixelInited = true;
+  </script>
+  <noscript><img height="1" width="1" style="display:none"
+      src="https://www.facebook.com/tr?id=1829985838208587&ev=PageView&noscript=1" /></noscript>
+  <!-- End Meta Pixel Code -->
   <style>
     .return-page-wrap {
       min-height: calc(100vh - 140px);
@@ -414,6 +433,20 @@
           const res = await fetch(`${API_BASE}/api/verify-payment?order_id=${encodeURIComponent(orderId)}`);
           const data = await res.json();
           if (data.success && data.status === 'PAID') {
+            if (window.CBMetaTracker && data.verifiedPaid === true) {
+              window.CBMetaTracker.trackVerifiedPurchase(data);
+            }
+            if (data.verifiedPaid === true && Array.isArray(data.order && data.order.items)) {
+              try {
+                var existingOos = JSON.parse(localStorage.getItem('cbtrendz_out_of_stock') || '[]');
+                var oosSet = new Set(Array.isArray(existingOos) ? existingOos : []);
+                data.order.items.forEach(function (it) {
+                  var numId = parseInt(it && it.id, 10);
+                  if (numId > 0) oosSet.add(numId);
+                });
+                localStorage.setItem('cbtrendz_out_of_stock', JSON.stringify(Array.from(oosSet)));
+              } catch (e) { }
+            }
             renderPaid(data);
           } else if (data.status === 'PENDING') {
             renderPending(data);
@@ -433,5 +466,6 @@
     })();
   </script>
   <script src="logo-sync.js"></script>
+  <script src="meta-tracking.js?v=20261218"></script>
 </body>
 </html>
