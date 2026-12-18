@@ -25,6 +25,7 @@ const PRODUCTS = [
     category: 'cotton',
     isBestSeller: true,
     badge: 'Best Seller',
+    stockLeft: 2,
     image: 'images/IMG_6513.jpg',
     images: [
       'images/IMG_6513.jpg',
@@ -1111,6 +1112,7 @@ function renderProducts() {
 
           <div class="product-price-line">
             <span class="price-now">${formatINR(p.price)}</span>
+            ${p.stockLeft ? `<span class="stock-left-pill">Only ${p.stockLeft} left</span>` : ''}
           </div>
 
           <!-- Side-by-side Add to Cart | Buy Now Buttons -->
@@ -1519,6 +1521,7 @@ function openQuickView(productId) {
 
       <div class="modal-price-line">
         <span class="modal-price-now">${formatINR(p.price)}</span>
+        ${p.stockLeft ? `<span class="stock-left-pill">Only ${p.stockLeft} left</span>` : ''}
       </div>
 
       ${p.colors && p.colors.length > 1 ? `
