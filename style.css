@@ -3091,7 +3091,27 @@ transform: translateY(-2px);
     padding-bottom: 5px !important;
   }
 
-  .checkout-total-banner {
+  .checkout-delivery-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  margin-top: 8px;
+  border-radius: 8px;
+  background: #FAF5EC;
+  border: 1px dashed rgba(212, 175, 112, 0.7);
+  font-size: 0.84rem;
+  color: var(--charcoal-light);
+}
+
+.checkout-delivery-row strong {
+  color: var(--maroon-primary);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.checkout-total-banner {
     padding: 7px 10px !important;
     margin-top: 6px !important;
     font-size: 0.88rem !important;
@@ -4760,6 +4780,26 @@ transform: translateY(-2px);
   color: #7A7272;
   text-align: center;
   margin: 10px 0 0 0;
+}
+
+.checkout-delivery-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  margin-top: 8px;
+  border-radius: 8px;
+  background: #FAF5EC;
+  border: 1px dashed rgba(212, 175, 112, 0.7);
+  font-size: 0.84rem;
+  color: var(--charcoal-light);
+}
+
+.checkout-delivery-row strong {
+  color: var(--maroon-primary);
+  font-weight: 700;
+  white-space: nowrap;
 }
 
 .checkout-total-banner {

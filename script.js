@@ -2005,6 +2005,11 @@ function initEvents() {
       goToPaymentStep();
     });
   }
+  const custStateInput = document.getElementById('cust-state');
+  if (custStateInput) {
+    custStateInput.addEventListener('input', updateCheckoutSummaryTotals);
+    custStateInput.addEventListener('change', updateCheckoutSummaryTotals);
+  }
   if (successModalClose) successModalClose.addEventListener('click', closeOrderSuccessModal);
 
   // Direct Buy Now click delegation on cards
@@ -2685,6 +2690,48 @@ function openCheckoutModal() {
   openCheckoutModalWithItems(currentCheckoutItems);
 }
 
+function isTamilNaduStateClient(state) {
+  const norm = String(state || '').toLowerCase().replace(/[^a-z]/g, '');
+  if (!norm) return true;
+  return norm.includes('tamilnadu') || norm === 'tn' || norm === 'tamil';
+}
+
+function calculateClientDeliveryCharge(items, state) {
+  const totalQty = (items || []).reduce((sum, item) => sum + (parseInt(item.quantity, 10) || 1), 0) || 1;
+  return isTamilNaduStateClient(state) ? (80 * totalQty) : 200;
+}
+
+function updateCheckoutSummaryTotals() {
+  const totalEl = document.getElementById('checkout-total');
+  const deliveryChargeEl = document.getElementById('checkout-delivery-charge');
+  const deliveryZoneEl = document.getElementById('checkout-delivery-zone');
+  const stateVal = document.getElementById('cust-state')?.value.trim() || '';
+
+  const items = currentCheckoutItems || [];
+  let subtotal = 0;
+  let totalQty = 0;
+  items.forEach(item => {
+    const qty = parseInt(item.quantity, 10) || 1;
+    subtotal += (item.price || 0) * qty;
+    totalQty += qty;
+  });
+
+  const isTN = isTamilNaduStateClient(stateVal);
+  const deliveryCharge = items.length ? calculateClientDeliveryCharge(items, stateVal) : 0;
+
+  if (deliveryZoneEl) {
+    deliveryZoneEl.textContent = isTN
+      ? `Tamil Nadu • ₹80 × ${totalQty || 1}`
+      : `${stateVal} • Other State`;
+  }
+  if (deliveryChargeEl) {
+    deliveryChargeEl.textContent = formatINR(deliveryCharge);
+  }
+  if (totalEl) {
+    totalEl.textContent = formatINR(subtotal + deliveryCharge);
+  }
+}
+
 // Populate and Display Payment Modal
 function openCheckoutModalWithItems(items) {
   closeCartDrawer();
@@ -2705,21 +2752,20 @@ function openCheckoutModalWithItems(items) {
   const phoneEl = document.getElementById('cust-phone');
   const addrEl = document.getElementById('cust-address');
   const cityEl = document.getElementById('cust-city');
+  const stateEl = document.getElementById('cust-state');
   const pinEl = document.getElementById('cust-pincode');
   if (nameEl) nameEl.value = '';
   if (phoneEl) phoneEl.value = '';
   if (addrEl) addrEl.value = '';
   if (cityEl) cityEl.value = '';
+  if (stateEl) stateEl.value = '';
   if (pinEl) pinEl.value = '';
 
   const preview = document.getElementById('checkout-items-preview');
-  const totalEl = document.getElementById('checkout-total');
 
-  let total = 0;
   if (preview) {
     preview.innerHTML = items.map(item => {
       const itemTot = item.price * item.quantity;
-      total += itemTot;
       return `
         <div class="checkout-item-row">
           <img src="${item.image}" alt="${item.name}" class="checkout-item-img" onerror="this.onerror=null; this.src='images/saree1.jpg';" />
@@ -2733,7 +2779,7 @@ function openCheckoutModalWithItems(items) {
     }).join('');
   }
 
-  if (totalEl) totalEl.textContent = formatINR(total);
+  updateCheckoutSummaryTotals();
 
   modal.classList.add('open');
   document.body.classList.add('no-scroll');

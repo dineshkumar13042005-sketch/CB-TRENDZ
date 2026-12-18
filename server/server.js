@@ -159,7 +159,7 @@ app.post('/api/cashfree/create-order', async (req, res) => {
   try {
     const { items, customer } = req.body;
 
-    const { verifiedItems, subtotalInINR, deliveryCharge, totalInINR, totalInPaise } = verifyCartItems(items);
+    const { verifiedItems, subtotalInINR, deliveryCharge, totalInINR, totalInPaise } = verifyCartItems(items, customer && customer.state);
 
     // Cashfree order_id: Alphanumeric and characters _ or - up to 45 chars
     const orderId = `CBT_${Date.now()}_${Math.floor(1000 + Math.random() * 9000)}`;

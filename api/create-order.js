@@ -37,7 +37,7 @@ module.exports = async function handler(req, res) {
     const body = typeof req.body === 'string' ? JSON.parse(req.body) : (req.body || {});
     const { items, customer } = body;
 
-    const { verifiedItems, deliveryCharge, totalInINR } = verifyCartItems(items);
+    const { verifiedItems, deliveryCharge, totalInINR } = verifyCartItems(items, customer && customer.state);
     const orderId = `CBT_${Date.now()}_${Math.floor(1000 + Math.random() * 9000)}`;
     const orderCreatedAt = new Date().toISOString();
 

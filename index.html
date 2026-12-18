@@ -60,7 +60,7 @@
       ]
     }
   </script>
-  <link rel="stylesheet" href="style.css?v=20261217_15" />
+  <link rel="stylesheet" href="style.css?v=20261218" />
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -631,6 +631,11 @@
               <h3 class="checkout-sec-title">🛍️ Selected Saree(s)</h3>
               <div class="checkout-items-list" id="checkout-items-preview"></div>
 
+              <div class="checkout-delivery-row">
+                <span>Delivery (<span id="checkout-delivery-zone">Tamil Nadu • ₹80/saree</span>)</span>
+                <strong id="checkout-delivery-charge">₹ 80</strong>
+              </div>
+
               <div class="checkout-total-banner">
                 <span>Total Payable Amount:</span>
                 <strong id="checkout-total">₹ 0</strong>
@@ -674,8 +679,18 @@
                   </div>
                   <div class="form-group">
                     <label for="cust-state">State *</label>
-                    <input type="text" id="cust-state" name="customer_state_name" autocomplete="off" required
+                    <input type="text" id="cust-state" name="customer_state_name" list="india-states-list" autocomplete="off" required
                       placeholder="e.g. Tamil Nadu" />
+                    <datalist id="india-states-list">
+                      <option value="Tamil Nadu"></option>
+                      <option value="Kerala"></option>
+                      <option value="Karnataka"></option>
+                      <option value="Andhra Pradesh"></option>
+                      <option value="Telangana"></option>
+                      <option value="Puducherry"></option>
+                      <option value="Maharashtra"></option>
+                      <option value="Delhi"></option>
+                    </datalist>
                   </div>
                   <div class="form-group">
                     <label for="cust-pincode">Pincode *</label>
@@ -812,7 +827,7 @@
   <!-- QR Code Engine & Main JavaScript File -->
   <script src="qrious.min.js"></script>
   <script src="logo-sync.js"></script>
-  <script src="script.js?v=20261217_9"></script>
+  <script src="script.js?v=20261218"></script>
 </body>
 
 </html>

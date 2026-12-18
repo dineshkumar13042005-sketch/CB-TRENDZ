@@ -290,22 +290,32 @@ function resolveCatalogImage(product, requestedImage) {
   return product.image;
 }
 
+function isTamilNaduState(state) {
+  const norm = String(state || '').toLowerCase().replace(/[^a-z]/g, '');
+  if (!norm) return true;
+  return norm.includes('tamilnadu') || norm === 'tn' || norm === 'tamil';
+}
+
 /**
- * Computes delivery charge on server side (currently Free Pan-India Delivery = 0).
+ * Computes delivery charge on server side:
+ * - Tamil Nadu: ₹80 per saree (1 saree = ₹80, 2 sarees = ₹160, ...)
+ * - Other states: ₹200 flat
  */
-function calculateDeliveryCharge(/* subtotalInINR */) {
-  return 0;
+function calculateDeliveryCharge(totalQty = 1, state = '') {
+  const qty = Math.max(1, parseInt(totalQty, 10) || 1);
+  return isTamilNaduState(state) ? (80 * qty) : 200;
 }
 
 /**
  * Strictly validates cart items against SERVER_CATALOG and computes authoritative totals.
  */
-function verifyCartItems(items) {
+function verifyCartItems(items, state = '') {
   if (!items || !Array.isArray(items) || items.length === 0) {
     throw new Error('Shopping cart is empty.');
   }
 
   let subtotalInINR = 0;
+  let totalQty = 0;
   const verifiedItems = items.map(item => {
     const product = SERVER_CATALOG[item.id];
     if (!product) {
@@ -314,6 +324,7 @@ function verifyCartItems(items) {
     const qty = Math.max(1, parseInt(item.quantity, 10) || 1);
     const itemTotal = product.price * qty;
     subtotalInINR += itemTotal;
+    totalQty += qty;
     const verifiedImage = resolveCatalogImage(product, item.image);
 
     return {
@@ -326,7 +337,7 @@ function verifyCartItems(items) {
     };
   });
 
-  const deliveryCharge = calculateDeliveryCharge(subtotalInINR);
+  const deliveryCharge = calculateDeliveryCharge(totalQty, state);
   const totalInINR = subtotalInINR + deliveryCharge;
 
   return {
@@ -440,9 +451,10 @@ function reconstructOrderFromCashfree(orderData = {}) {
   const addrMeta = tryParseJson(tags.addr_meta) || {};
 
   const subtotalInINR = items.reduce((sum, it) => sum + it.itemTotal, 0);
+  const totalParsedQty = items.reduce((sum, it) => sum + (Number(it.quantity) || 1), 0) || 1;
   const parsedDelivery = addrParts[4] !== undefined && addrParts[4] !== ''
     ? Number(addrParts[4])
-    : (typeof addrMeta.d === 'number' ? addrMeta.d : calculateDeliveryCharge(subtotalInINR));
+    : (typeof addrMeta.d === 'number' ? addrMeta.d : calculateDeliveryCharge(totalParsedQty, state));
   const deliveryCharge = Number.isFinite(parsedDelivery) ? parsedDelivery : 0;
   const trustedTotalInINR = items.length > 0 ? (subtotalInINR + deliveryCharge) : null;
 
