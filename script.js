@@ -583,7 +583,7 @@ const PRODUCTS = [
   },
   {
     id: 14,
-    name: 'Royal Kanjivaram Brocade Silk Saree',
+    name: 'Kanchipuram handloom silk saree',
     price: 4500,
     category: 'wedding',
     badge: 'Best Choice',

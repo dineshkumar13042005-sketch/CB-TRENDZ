@@ -137,7 +137,7 @@ const SERVER_CATALOG = {
   },
   14: {
     id: 14,
-    name: 'Royal Kanjivaram Brocade Silk Saree',
+    name: 'Kanchipuram handloom silk saree',
     price: 4500,
     category: 'wedding',
     image: 'images/IMG_6488_enhanced_straight.webp',
