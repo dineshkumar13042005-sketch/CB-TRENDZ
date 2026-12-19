@@ -1684,7 +1684,7 @@ function openQuickView(productId) {
         </div>
       ` : ''}
 
-      <p class="modal-desc-text">${p.description || ''}</p>
+      <p class="modal-desc-text">${p.name}${activeColorObj ? ` — ${activeColorObj.name}` : ''}</p>
 
       <div class="modal-actions">
         ${isOOS ? `
