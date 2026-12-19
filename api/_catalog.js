@@ -15,10 +15,10 @@ const SERVER_CATALOG = {
     name: 'Semi silk Saree',
     price: 650,
     category: 'silk',
-    image: 'images/IMG_6517_enhanced_straight.webp',
-    images: ['images/IMG_6517_enhanced_straight.webp', 'images/IMG_6518_enhanced_straight.webp'],
+    image: 'images/green_turquoise_saree.webp',
+    images: ['images/green_turquoise_saree.webp', 'images/Folded Green Sari with Gold Motifs.webp'],
     colors: [
-      { id: 'green', name: 'Olive Green', hex: '#7A8C18', borderHex: '#0892A5', image: 'images/IMG_6517_enhanced_straight.webp', images: ['images/IMG_6517_enhanced_straight.webp', 'images/IMG_6518_enhanced_straight.webp'] },
+      { id: 'green', name: 'Olive Green', hex: '#7A8C18', borderHex: '#0892A5', image: 'images/green_turquoise_saree.webp', images: ['images/green_turquoise_saree.webp', 'images/Folded Green Sari with Gold Motifs.webp'] },
       { id: 'yellow', name: 'Mustard Yellow', hex: '#E5A510', borderHex: '#B2184B', image: 'images/IMG_6514_enhanced_straight.webp', images: ['images/IMG_6514_enhanced_straight.webp', 'images/IMG_6515_enhanced_straight.webp', 'images/IMG_6516_enhanced_straight.webp'] }
     ]
   },
@@ -50,7 +50,7 @@ const SERVER_CATALOG = {
       { id: 'lite_violet', name: 'Lite Violet', label: 'Lite Violet', hex: '#A48EB6', borderHex: '#5E4970', image: 'images/IMG_6542_enhanced_straight.webp', images: ['images/IMG_6542_enhanced_straight.webp', 'images/IMG_6543_enhanced_straight.webp'] }
     ]
   },
-  6: { id: 6, name: 'Linen silk Saree', price: 799, category: 'silk', image: 'images/image.webp_1dbc01cd_2K.jpg' },
+  6: { id: 6, name: 'Linen cotton sarees', price: 799, category: 'silk', image: 'images/image.png_1dbc01cd_2K.webp' },
   7: {
     id: 7,
     name: 'Shimmer linen Saree',
@@ -65,7 +65,7 @@ const SERVER_CATALOG = {
       { id: 'green', name: 'Meadow Green', label: 'Green', hex: '#3E8E41', borderHex: '#1F5C22', image: 'images/IMG_6551_enhanced_straight.webp', images: ['images/IMG_6551_enhanced_straight.webp', 'images/IMG_6552_enhanced_straight.webp', 'images/IMG_6553_enhanced_straight.webp', 'images/IMG_6554_enhanced_straight.webp'] }
     ]
   },
-  8: { id: 8, name: 'Cotton Saree', price: 499, category: 'cotton', image: 'images/image.webp_f03ac051_2K.jpg' },
+  8: { id: 8, name: 'Cotton Saree', price: 499, category: 'cotton', image: 'images/image.png_f03ac051_2K.webp' },
   9: {
     id: 9,
     name: 'Cotton Saree',

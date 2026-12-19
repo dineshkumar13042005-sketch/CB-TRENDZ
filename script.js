@@ -48,10 +48,10 @@ const PRODUCTS = [
     name: 'Semi silk Saree',
     price: 650,
     category: 'silk',
-    image: 'images/IMG_6517_enhanced_straight.webp',
+    image: 'images/green_turquoise_saree.webp',
     images: [
-      'images/IMG_6517_enhanced_straight.webp',
-      'images/IMG_6518_enhanced_straight.webp'
+      'images/green_turquoise_saree.webp',
+      'images/Folded Green Sari with Gold Motifs.webp'
     ],
     selectedColor: 'green',
     colors: [
@@ -61,10 +61,10 @@ const PRODUCTS = [
         label: 'Green',
         hex: '#7A8C18',
         borderHex: '#0892A5',
-        image: 'images/IMG_6517_enhanced_straight.webp',
+        image: 'images/green_turquoise_saree.webp',
         images: [
-          'images/IMG_6517_enhanced_straight.webp',
-          'images/IMG_6518_enhanced_straight.webp'
+          'images/green_turquoise_saree.webp',
+          'images/Folded Green Sari with Gold Motifs.webp'
         ]
       },
       {
@@ -213,11 +213,11 @@ const PRODUCTS = [
   },
   {
     id: 6,
-    name: 'Linen silk Saree',
+    name: 'Linen cotton sarees',
     price: 799,
     category: 'silk',
-    image: 'images/image.webp_1dbc01cd_2K.jpg',
-    description: 'Charming sky blue and magenta pink linen silk saree with geometric zig-zag ikat pattern and contrasting vibrant border. Breathable, lightweight, and elegant.'
+    image: 'images/image.png_1dbc01cd_2K.webp',
+    description: 'Charming sky blue and magenta pink linen cotton saree with geometric zig-zag ikat pattern and contrasting vibrant border. Breathable, lightweight, and elegant.'
   },
   {
     id: 7,
@@ -289,7 +289,7 @@ const PRODUCTS = [
     name: 'Cotton Saree',
     price: 499,
     category: 'cotton',
-    image: 'images/image.webp_f03ac051_2K.jpg',
+    image: 'images/image.png_f03ac051_2K.webp',
     description: 'Comfortable and breathable soft cotton saree with authentic ethnic prints and elegant border design. Perfect for daily wear and warm weather.'
   },
   {
@@ -1221,7 +1221,7 @@ function renderProducts() {
           ${isOOS
         ? `<span class="product-badge badge-outofstock">Out of Stock</span>`
         : (p.badge || p.isBestSeller ? `<span class="product-badge ${p.badgeType === 'our-choice' ? 'badge-our-choice' : (p.badgeType === 'best-choice' ? 'badge-best-choice' : 'badge-bestseller')}">${p.badgeType ? '✦' : '★'} ${p.badge || 'Best Seller'}</span>` : '')}
-          <img src="${currentPrimary}" alt="${p.name}${activeColorObj ? ' (' + activeColorObj.name + ')' : ''} — CB TRENDZ Saree Collection" loading="lazy" style="object-position: center center; object-fit: cover;" onerror="this.onerror=null; this.src='images/saree1.webp';" />
+          <img src="${currentPrimary}" alt="${p.name}${activeColorObj ? ' (' + activeColorObj.name + ')' : ''} — CB TRENDZ Saree Collection" width="400" height="500" loading="lazy" decoding="async" style="object-position: center center; object-fit: contain;" onerror="this.onerror=null; this.src='images/saree1.webp';" />
           <button class="product-wish-btn ${isWish ? 'active' : ''}" data-id="${p.id}" aria-label="Add ${p.name} to wishlist" title="Add to wishlist">
             ${isWish ? '♥' : '♡'}
           </button>
@@ -3261,7 +3261,7 @@ function showOrderSuccess(order) {
         ${items.map(item => `
           <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.86rem; margin-bottom:8px; padding-bottom:6px; border-bottom:1px dashed #EDE5DA;">
             <div style="display:flex; align-items:center; gap:10px;">
-              <img src="${item.image}" alt="${item.name}" style="width:44px; height:44px; object-fit:cover; border-radius:6px; border:1px solid #D1C4E9;" onerror="this.onerror=null; this.src='images/saree1.webp';" />
+              <img src="${item.image}" alt="${item.name}" style="width:44px; height:54px; object-fit:contain; background:#FAF6F0; border-radius:6px; border:1px solid #D1C4E9;" onerror="this.onerror=null; this.src='images/saree1.webp';" />
               <div>
                 <strong>${item.name}</strong>
                 <div style="font-size:0.75rem; color:#7A7272;">Qty: ${item.quantity || 1} × ${formatINR(item.price)}</div>
