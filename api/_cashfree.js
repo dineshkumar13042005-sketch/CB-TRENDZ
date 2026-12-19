@@ -54,6 +54,22 @@ function resolveSiteOrigin(req) {
   return host ? `${proto}://${host}` : undefined;
 }
 
+const OVERLOAD_HTTP_CODES = new Set([429, 502, 503, 504]);
+
+function isOverloadStatus(status) {
+  return OVERLOAD_HTTP_CODES.has(Number(status));
+}
+
+async function fetchWithTimeout(url, options = {}, timeoutMs = 12000) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(url, { ...options, signal: controller.signal });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 async function fetchCashfreeOrderAndPayments(orderId, cf) {
   const headers = {
     'x-client-id': cf.appId,
@@ -61,16 +77,27 @@ async function fetchCashfreeOrderAndPayments(orderId, cf) {
     'x-api-version': cf.apiVersion
   };
 
-  const orderRes = await fetch(`${cf.baseUrl}/orders/${encodeURIComponent(orderId)}`, {
-    method: 'GET',
-    headers
-  });
+  let orderRes;
+  try {
+    orderRes = await fetchWithTimeout(`${cf.baseUrl}/orders/${encodeURIComponent(orderId)}`, {
+      method: 'GET',
+      headers
+    }, 12000);
+  } catch (err) {
+    return {
+      ok: false,
+      httpStatus: 503,
+      overloaded: true,
+      orderData: { message: 'Payment gateway is temporarily busy. Please try again in a few seconds.' }
+    };
+  }
 
   const orderData = await orderRes.json().catch(() => ({}));
   if (!orderRes.ok) {
     return {
       ok: false,
       httpStatus: orderRes.status,
+      overloaded: isOverloadStatus(orderRes.status),
       orderData
     };
   }
@@ -78,10 +105,10 @@ async function fetchCashfreeOrderAndPayments(orderId, cf) {
   let paymentsList = null;
   if (orderData.order_status === 'PAID') {
     try {
-      const paymentsRes = await fetch(`${cf.baseUrl}/orders/${encodeURIComponent(orderId)}/payments`, {
+      const paymentsRes = await fetchWithTimeout(`${cf.baseUrl}/orders/${encodeURIComponent(orderId)}/payments`, {
         method: 'GET',
         headers
-      });
+      }, 10000);
       if (paymentsRes.ok) {
         const parsed = await paymentsRes.json().catch(() => null);
         if (Array.isArray(parsed)) paymentsList = parsed;
@@ -226,6 +253,8 @@ async function verifyAndNotifyCashfreeOrder(orderData, paymentsList, options = {
 module.exports = {
   getCashfreeConfig,
   resolveSiteOrigin,
+  isOverloadStatus,
+  fetchWithTimeout,
   fetchCashfreeOrderAndPayments,
   verifyAndNotifyCashfreeOrder
 };

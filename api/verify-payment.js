@@ -63,6 +63,14 @@ module.exports = async function handler(req, res) {
 
     const fetched = await fetchCashfreeOrderAndPayments(orderId, cf);
     if (!fetched.ok) {
+      if (fetched.overloaded) {
+        return res.status(503).json({
+          success: false,
+          status: 'BUSY',
+          orderId,
+          message: 'Payment verification is busy due to high traffic. Checking again shortly...'
+        });
+      }
       return res.status(fetched.httpStatus === 404 ? 404 : 502).json({
         success: false,
         status: fetched.httpStatus === 404 ? 'NOT_FOUND' : 'ERROR',
@@ -138,10 +146,10 @@ module.exports = async function handler(req, res) {
     });
   } catch (err) {
     console.error('Error in /api/verify-payment:', err.message);
-    return res.status(500).json({
+    return res.status(503).json({
       success: false,
-      status: 'ERROR',
-      message: err.message || 'Server error verifying Cashfree payment.'
+      status: 'BUSY',
+      message: 'Payment verification is busy right now. Please wait a moment and try again.'
     });
   }
 };

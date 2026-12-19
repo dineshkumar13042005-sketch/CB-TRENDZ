@@ -236,7 +236,7 @@
             name: tags.items_summary || 'CB TRENDZ Saree',
             quantity: 1,
             price: data.amount || 0,
-            image: tags.photo_path || 'images/IMG_6555_enhanced_straight.jpg'
+            image: tags.photo_path || 'images/IMG_6555_enhanced_straight.webp'
           }];
         }
 
@@ -388,7 +388,7 @@
                 ${items.map(item => `
                   <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.86rem; margin-bottom:8px; padding-bottom:6px; border-bottom:1px dashed #EDE5DA;">
                     <div style="display:flex; align-items:center; gap:10px;">
-                      <img src="${item.image || (data.order_tags && data.order_tags.photo_path) || 'images/IMG_6555_enhanced_straight.jpg'}" alt="${item.name}" style="width:56px; height:70px; object-fit:cover; border-radius:6px; border:1px solid #E2DBD0;" onerror="this.onerror=null; this.src='images/IMG_6555_enhanced_straight.jpg';" />
+                      <img src="${item.image || (data.order_tags && data.order_tags.photo_path) || 'images/IMG_6555_enhanced_straight.webp'}" alt="${item.name}" style="width:56px; height:70px; object-fit:cover; border-radius:6px; border:1px solid #E2DBD0;" onerror="this.onerror=null; this.src='images/IMG_6555_enhanced_straight.webp';" />
                       <div>
                         <strong>${item.name}</strong>
                         <div style="font-size:0.75rem; color:#7A7272;">Qty: ${item.quantity || 1}</div>
@@ -423,10 +423,13 @@
       }
 
       function renderPending(data) {
+        const customMessage = data && data.friendlyNotice
+          ? data.friendlyNotice
+          : `Order <strong>${(data && data.orderId) || orderId}</strong> is currently awaiting confirmation from Cashfree. Checking automatically...`;
         card.innerHTML = `
           <div class="return-icon loading">⏳</div>
-          <h1 class="return-title">Payment Processing...</h1>
-          <p class="return-sub">Order <strong>${data.orderId || orderId}</strong> is currently awaiting confirmation from Cashfree. Checking automatically...</p>
+          <h1 class="return-title">${(data && data.friendlyTitle) || 'Payment Processing...'}</h1>
+          <p class="return-sub">${customMessage}</p>
           <div class="return-actions">
             <button type="button" class="btn-return-home" onclick="window.location.reload()">🔄 Check Status Again</button>
             <a href="index.html" class="btn-back-step" style="text-align:center;">← Return to Shop</a>
@@ -449,14 +452,44 @@
       }
 
       let pollTries = 0;
+      const OVERLOAD_CODES = new Set([429, 502, 503, 504]);
+
+      function scheduleRetryOnBusy(reasonText) {
+        if (pollTries < 20) {
+          pollTries++;
+          renderPending({
+            orderId: orderId,
+            friendlyTitle: 'High Traffic — Still Verifying...',
+            friendlyNotice: `${reasonText} Your payment is safe — automatically re-checking Order <strong>${orderId}</strong> (attempt ${pollTries}/20)...`
+          });
+          const delay = Math.min(3000 + pollTries * 500, 7000);
+          setTimeout(verifyOrder, delay);
+        } else {
+          renderFailed('Our server is currently very busy due to high traffic. If you completed your payment, please click "Check Status Again" in a moment or message us on WhatsApp with your Order ID.');
+        }
+      }
+
       async function verifyOrder() {
         if (!orderId) {
           renderFailed('Missing Order ID in the return URL.');
           return;
         }
+        const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        const timer = controller ? setTimeout(() => controller.abort(), 15000) : null;
         try {
-          const res = await fetch(`${API_BASE}/api/verify-payment?order_id=${encodeURIComponent(orderId)}`);
-          const data = await res.json();
+          const res = await fetch(`${API_BASE}/api/verify-payment?order_id=${encodeURIComponent(orderId)}`, controller ? { signal: controller.signal } : undefined);
+          if (timer) clearTimeout(timer);
+
+          const data = await res.json().catch(() => null);
+          if (OVERLOAD_CODES.has(res.status) || (!res.ok && !data)) {
+            scheduleRetryOnBusy('Our website is experiencing heavy traffic right now.');
+            return;
+          }
+          if (!data) {
+            scheduleRetryOnBusy('Waiting for a response from the payment server.');
+            return;
+          }
+
           if (data.success && data.status === 'PAID') {
             if (window.CBMetaTracker && data.verifiedPaid === true) {
               window.CBMetaTracker.trackVerifiedPurchase(data);
@@ -477,7 +510,7 @@
               } catch (e) { }
             }
             renderPaid(data);
-          } else if (data.status === 'PENDING') {
+          } else if (data.status === 'PENDING' || res.status === 503) {
             renderPending(data);
             if (pollTries < 20) {
               pollTries++;
@@ -487,7 +520,8 @@
             renderFailed(data.message);
           }
         } catch (err) {
-          renderFailed('Unable to connect to the payment verification server.');
+          if (timer) clearTimeout(timer);
+          scheduleRetryOnBusy('Connection is temporarily busy.');
         }
       }
 

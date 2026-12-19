@@ -11,7 +11,11 @@ const {
   verifyCartItems,
   buildCashfreeOrderTags
 } = require('./_catalog');
-const { getCashfreeConfig } = require('./_cashfree');
+const {
+  getCashfreeConfig,
+  fetchWithTimeout,
+  isOverloadStatus
+} = require('./_cashfree');
 
 function resolveOrigin(req) {
   const proto = (req.headers['x-forwarded-proto'] || 'https').split(',')[0].trim();
@@ -101,24 +105,41 @@ module.exports = async function handler(req, res) {
         if (effectiveNotifyUrl) payload.order_meta.notify_url = effectiveNotifyUrl;
       }
 
-      const cfRes = await fetch(`${cf.baseUrl}/orders`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'x-client-id': cf.appId,
-          'x-client-secret': cf.secretKey,
-          'x-api-version': cf.apiVersion
-        },
-        body: JSON.stringify(payload)
-      });
+      let cfRes;
+      try {
+        cfRes = await fetchWithTimeout(`${cf.baseUrl}/orders`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-client-id': cf.appId,
+            'x-client-secret': cf.secretKey,
+            'x-api-version': cf.apiVersion
+          },
+          body: JSON.stringify(payload)
+        }, 15000);
+      } catch (apiErr) {
+        console.error('Cashfree create-order timeout/network error:', apiErr.message);
+        return res.status(503).json({
+          success: false,
+          code: 'SERVICE_OVERLOADED',
+          message: 'Our payment partner is currently busy due to high traffic. Please wait a few seconds and try again.'
+        });
+      }
 
-      const cfData = await cfRes.json();
+      const cfData = await cfRes.json().catch(() => ({}));
 
       if (!cfRes.ok || !cfData.payment_session_id) {
-        console.error('Cashfree create-order failed:', cfData);
+        console.error('Cashfree create-order failed:', cfRes.status, cfData);
+        if (isOverloadStatus(cfRes.status)) {
+          return res.status(503).json({
+            success: false,
+            code: 'SERVICE_OVERLOADED',
+            message: 'Our payment partner is experiencing high traffic right now. Please wait a few seconds and try again.'
+          });
+        }
         return res.status(cfRes.status || 502).json({
           success: false,
-          message: cfData.message || 'Cashfree rejected order creation.',
+          message: cfData.message || 'Unable to start payment right now. Please try again.',
           code: cfData.code || 'CASHFREE_ORDER_ERROR'
         });
       }
@@ -150,9 +171,13 @@ module.exports = async function handler(req, res) {
     });
   } catch (err) {
     console.error('Error in /api/create-order:', err.message);
-    return res.status(400).json({
+    const isClientError = err && /cart|item|valid|empty|stock|price|quantity|json/i.test(err.message || '');
+    return res.status(isClientError ? 400 : 503).json({
       success: false,
-      message: err.message || 'Unable to create Cashfree order.'
+      code: isClientError ? 'INVALID_ORDER' : 'SERVICE_OVERLOADED',
+      message: isClientError
+        ? (err.message || 'Please check your cart details and try again.')
+        : 'Our store is experiencing high traffic right now. Please wait a few seconds and try again.'
     });
   }
 };

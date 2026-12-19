@@ -32,6 +32,8 @@ const {
 const {
   getCashfreeConfig,
   resolveSiteOrigin,
+  isOverloadStatus,
+  fetchWithTimeout,
   fetchCashfreeOrderAndPayments,
   verifyAndNotifyCashfreeOrder
 } = require('../api/_cashfree');
@@ -221,7 +223,7 @@ app.post('/api/cashfree/create-order', async (req, res) => {
           if (effectiveNotifyUrl) payload.order_meta.notify_url = effectiveNotifyUrl;
         }
 
-        const cfRes = await fetch(`${cf.baseUrl}/orders`, {
+        const cfRes = await fetchWithTimeout(`${cf.baseUrl}/orders`, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
@@ -230,26 +232,34 @@ app.post('/api/cashfree/create-order', async (req, res) => {
             'x-api-version': cf.apiVersion
           },
           body: JSON.stringify(payload)
-        });
+        }, 15000);
 
-        const cfData = await cfRes.json();
+        const cfData = await cfRes.json().catch(() => ({}));
 
         if (cfRes.ok && cfData.payment_session_id) {
           paymentSessionId = cfData.payment_session_id;
           cfOrderId = cfData.cf_order_id;
+        } else if (isOverloadStatus(cfRes.status)) {
+          console.warn('⚠️ Cashfree API busy/overloaded:', cfRes.status, cfData);
+          return res.status(503).json({
+            success: false,
+            code: 'SERVICE_OVERLOADED',
+            message: 'Our payment partner is experiencing high traffic right now. Please wait a few seconds and try again.'
+          });
         } else {
           console.error('⚠️ Cashfree API error:', cfData.message || cfData);
           return res.status(cfRes.status || 502).json({
             success: false,
-            message: cfData.message || 'Cashfree rejected order creation.',
+            message: cfData.message || 'Unable to start payment right now. Please try again.',
             code: cfData.code || 'CASHFREE_ORDER_ERROR'
           });
         }
       } catch (apiErr) {
         console.error('Error contacting Cashfree API:', apiErr.message);
-        return res.status(502).json({
+        return res.status(503).json({
           success: false,
-          message: 'Unable to reach Cashfree Payment Gateway: ' + apiErr.message
+          code: 'SERVICE_OVERLOADED',
+          message: 'Our payment partner is currently busy due to high traffic. Please wait a few seconds and try again.'
         });
       }
     } else {

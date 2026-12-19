@@ -26,11 +26,11 @@ const PRODUCTS = [
     isBestSeller: true,
     badge: 'Best Seller',
     stockLeft: 2,
-    image: 'images/IMG_6513.jpg',
+    image: 'images/IMG_6513.webp',
     images: [
-      'images/IMG_6513.jpg',
-      'images/IMG_6511.jpg',
-      'images/IMG_6510.jpg'
+      'images/IMG_6513.webp',
+      'images/IMG_6511.webp',
+      'images/IMG_6510.webp'
     ],
     description: 'Exquisite authentic Kanchipuram pure silk saree with heavy golden zari pallu and intricate border weave. Ideal for weddings and grand festive celebrations.'
   },
@@ -48,10 +48,10 @@ const PRODUCTS = [
     name: 'Semi silk Saree',
     price: 650,
     category: 'silk',
-    image: 'images/IMG_6517_enhanced_straight.jpg',
+    image: 'images/IMG_6517_enhanced_straight.webp',
     images: [
-      'images/IMG_6517_enhanced_straight.jpg',
-      'images/IMG_6518_enhanced_straight.jpg'
+      'images/IMG_6517_enhanced_straight.webp',
+      'images/IMG_6518_enhanced_straight.webp'
     ],
     selectedColor: 'green',
     colors: [
@@ -61,10 +61,10 @@ const PRODUCTS = [
         label: 'Green',
         hex: '#7A8C18',
         borderHex: '#0892A5',
-        image: 'images/IMG_6517_enhanced_straight.jpg',
+        image: 'images/IMG_6517_enhanced_straight.webp',
         images: [
-          'images/IMG_6517_enhanced_straight.jpg',
-          'images/IMG_6518_enhanced_straight.jpg'
+          'images/IMG_6517_enhanced_straight.webp',
+          'images/IMG_6518_enhanced_straight.webp'
         ]
       },
       {
@@ -73,11 +73,11 @@ const PRODUCTS = [
         label: 'Yellow',
         hex: '#E5A510',
         borderHex: '#B2184B',
-        image: 'images/IMG_6514_enhanced_straight.jpg',
+        image: 'images/IMG_6514_enhanced_straight.webp',
         images: [
-          'images/IMG_6514_enhanced_straight.jpg',
-          'images/IMG_6515_enhanced_straight.jpg',
-          'images/IMG_6516_enhanced_straight.jpg'
+          'images/IMG_6514_enhanced_straight.webp',
+          'images/IMG_6515_enhanced_straight.webp',
+          'images/IMG_6516_enhanced_straight.webp'
         ]
       }
     ],
@@ -90,10 +90,10 @@ const PRODUCTS = [
     category: 'party',
     badge: 'Our Choice',
     badgeType: 'our-choice',
-    image: 'images/IMG_6523_enhanced_straight.jpg',
+    image: 'images/IMG_6523_enhanced_straight.webp',
     images: [
-      'images/IMG_6523_enhanced_straight.jpg',
-      'images/IMG_6524_enhanced_straight.jpg'
+      'images/IMG_6523_enhanced_straight.webp',
+      'images/IMG_6524_enhanced_straight.webp'
     ],
     selectedColor: 'yellow',
     colors: [
@@ -103,10 +103,10 @@ const PRODUCTS = [
         label: 'Yellow',
         hex: '#C99A1C',
         borderHex: '#D4AF70',
-        image: 'images/IMG_6523_enhanced_straight.jpg',
+        image: 'images/IMG_6523_enhanced_straight.webp',
         images: [
-          'images/IMG_6523_enhanced_straight.jpg',
-          'images/IMG_6524_enhanced_straight.jpg'
+          'images/IMG_6523_enhanced_straight.webp',
+          'images/IMG_6524_enhanced_straight.webp'
         ]
       },
       {
@@ -115,10 +115,10 @@ const PRODUCTS = [
         label: 'Red',
         hex: '#A7171C',
         borderHex: '#D4AF70',
-        image: 'images/IMG_6525_enhanced_straight.jpg',
+        image: 'images/IMG_6525_enhanced_straight.webp',
         images: [
-          'images/IMG_6525_enhanced_straight.jpg',
-          'images/IMG_6526_enhanced_straight.jpg'
+          'images/IMG_6525_enhanced_straight.webp',
+          'images/IMG_6526_enhanced_straight.webp'
         ]
       },
       {
@@ -127,10 +127,10 @@ const PRODUCTS = [
         label: 'Pink',
         hex: '#E65D65',
         borderHex: '#D4AF70',
-        image: 'images/IMG_6527_enhanced_straight.jpg',
+        image: 'images/IMG_6527_enhanced_straight.webp',
         images: [
-          'images/IMG_6527_enhanced_straight.jpg',
-          'images/IMG_6528_enhanced_straight.jpg'
+          'images/IMG_6527_enhanced_straight.webp',
+          'images/IMG_6528_enhanced_straight.webp'
         ]
       },
       {
@@ -139,10 +139,10 @@ const PRODUCTS = [
         label: 'Violet',
         hex: '#3E2468',
         borderHex: '#D4AF70',
-        image: 'images/IMG_6529_enhanced_straight.jpg',
+        image: 'images/IMG_6529_enhanced_straight.webp',
         images: [
-          'images/IMG_6529_enhanced_straight.jpg',
-          'images/IMG_6530_enhanced_straight.jpg'
+          'images/IMG_6529_enhanced_straight.webp',
+          'images/IMG_6530_enhanced_straight.webp'
         ]
       },
       {
@@ -151,10 +151,10 @@ const PRODUCTS = [
         label: 'Blue',
         hex: '#162866',
         borderHex: '#D4AF70',
-        image: 'images/IMG_6531_enhanced_straight.jpg',
+        image: 'images/IMG_6531_enhanced_straight.webp',
         images: [
-          'images/IMG_6531_enhanced_straight.jpg',
-          'images/IMG_6532_enhanced_straight.jpg'
+          'images/IMG_6531_enhanced_straight.webp',
+          'images/IMG_6532_enhanced_straight.webp'
         ]
       }
     ],
@@ -165,10 +165,10 @@ const PRODUCTS = [
     name: 'Moonga Silk Saree',
     price: 1150,
     category: 'designer',
-    image: 'images/IMG_6535_enhanced_straight.jpg',
+    image: 'images/IMG_6535_enhanced_straight.webp',
     images: [
-      'images/IMG_6535_enhanced_straight.jpg',
-      'images/IMG_6536_enhanced_straight.jpg'
+      'images/IMG_6535_enhanced_straight.webp',
+      'images/IMG_6536_enhanced_straight.webp'
     ],
     selectedColor: 'sage_green',
     colors: [
@@ -178,10 +178,10 @@ const PRODUCTS = [
         label: 'Sage Green',
         hex: '#8FA88B',
         borderHex: '#4B6347',
-        image: 'images/IMG_6535_enhanced_straight.jpg',
+        image: 'images/IMG_6535_enhanced_straight.webp',
         images: [
-          'images/IMG_6535_enhanced_straight.jpg',
-          'images/IMG_6536_enhanced_straight.jpg'
+          'images/IMG_6535_enhanced_straight.webp',
+          'images/IMG_6536_enhanced_straight.webp'
         ]
       },
       {
@@ -190,10 +190,10 @@ const PRODUCTS = [
         label: 'Lite Green',
         hex: '#9EC264',
         borderHex: '#5B8023',
-        image: 'images/IMG_6538_enhanced_straight.jpg',
+        image: 'images/IMG_6538_enhanced_straight.webp',
         images: [
-          'images/IMG_6538_enhanced_straight.jpg',
-          'images/IMG_6539_enhanced_straight.jpg'
+          'images/IMG_6538_enhanced_straight.webp',
+          'images/IMG_6539_enhanced_straight.webp'
         ]
       },
       {
@@ -202,10 +202,10 @@ const PRODUCTS = [
         label: 'Lite Violet',
         hex: '#A48EB6',
         borderHex: '#5E4970',
-        image: 'images/IMG_6542_enhanced_straight.jpg',
+        image: 'images/IMG_6542_enhanced_straight.webp',
         images: [
-          'images/IMG_6542_enhanced_straight.jpg',
-          'images/IMG_6543_enhanced_straight.jpg'
+          'images/IMG_6542_enhanced_straight.webp',
+          'images/IMG_6543_enhanced_straight.webp'
         ]
       }
     ],
@@ -216,7 +216,7 @@ const PRODUCTS = [
     name: 'Linen silk Saree',
     price: 799,
     category: 'silk',
-    image: 'images/image.png_1dbc01cd_2K.jpg',
+    image: 'images/image.webp_1dbc01cd_2K.jpg',
     description: 'Charming sky blue and magenta pink linen silk saree with geometric zig-zag ikat pattern and contrasting vibrant border. Breathable, lightweight, and elegant.'
   },
   {
@@ -224,10 +224,10 @@ const PRODUCTS = [
     name: 'Shimmer linen Saree',
     price: 799,
     category: 'party',
-    image: 'images/IMG_6544_enhanced_straight.jpg',
+    image: 'images/IMG_6544_enhanced_straight.webp',
     images: [
-      'images/IMG_6544_enhanced_straight.jpg',
-      'images/IMG_6545_enhanced_straight.jpg'
+      'images/IMG_6544_enhanced_straight.webp',
+      'images/IMG_6545_enhanced_straight.webp'
     ],
     selectedColor: 'pink',
     colors: [
@@ -237,10 +237,10 @@ const PRODUCTS = [
         label: 'Pink',
         hex: '#D88CA3',
         borderHex: '#9A4B62',
-        image: 'images/IMG_6544_enhanced_straight.jpg',
+        image: 'images/IMG_6544_enhanced_straight.webp',
         images: [
-          'images/IMG_6544_enhanced_straight.jpg',
-          'images/IMG_6545_enhanced_straight.jpg'
+          'images/IMG_6544_enhanced_straight.webp',
+          'images/IMG_6545_enhanced_straight.webp'
         ]
       },
       {
@@ -249,10 +249,10 @@ const PRODUCTS = [
         label: 'Brown',
         hex: '#9B5738',
         borderHex: '#5C2B14',
-        image: 'images/IMG_6547_enhanced_straight.jpg',
+        image: 'images/IMG_6547_enhanced_straight.webp',
         images: [
-          'images/IMG_6547_enhanced_straight.jpg',
-          'images/IMG_6548_enhanced_straight.jpg'
+          'images/IMG_6547_enhanced_straight.webp',
+          'images/IMG_6548_enhanced_straight.webp'
         ]
       },
       {
@@ -261,10 +261,10 @@ const PRODUCTS = [
         label: 'Lite Orange',
         hex: '#E58C46',
         borderHex: '#A05118',
-        image: 'images/IMG_6549_enhanced_straight.jpg',
+        image: 'images/IMG_6549_enhanced_straight.webp',
         images: [
-          'images/IMG_6549_enhanced_straight.jpg',
-          'images/IMG_6550_enhanced_straight.jpg'
+          'images/IMG_6549_enhanced_straight.webp',
+          'images/IMG_6550_enhanced_straight.webp'
         ]
       },
       {
@@ -273,12 +273,12 @@ const PRODUCTS = [
         label: 'Green',
         hex: '#3E8E41',
         borderHex: '#1F5C22',
-        image: 'images/IMG_6551_enhanced_straight.jpg',
+        image: 'images/IMG_6551_enhanced_straight.webp',
         images: [
-          'images/IMG_6551_enhanced_straight.jpg',
-          'images/IMG_6552_enhanced_straight.jpg',
-          'images/IMG_6553_enhanced_straight.jpg',
-          'images/IMG_6554_enhanced_straight.jpg'
+          'images/IMG_6551_enhanced_straight.webp',
+          'images/IMG_6552_enhanced_straight.webp',
+          'images/IMG_6553_enhanced_straight.webp',
+          'images/IMG_6554_enhanced_straight.webp'
         ]
       }
     ],
@@ -289,7 +289,7 @@ const PRODUCTS = [
     name: 'Cotton Saree',
     price: 499,
     category: 'cotton',
-    image: 'images/image.png_f03ac051_2K.jpg',
+    image: 'images/image.webp_f03ac051_2K.jpg',
     description: 'Comfortable and breathable soft cotton saree with authentic ethnic prints and elegant border design. Perfect for daily wear and warm weather.'
   },
   {
@@ -297,9 +297,9 @@ const PRODUCTS = [
     name: 'Cotton Saree',
     price: 599,
     category: 'cotton',
-    image: 'images/IMG_6555_enhanced_straight.jpg',
+    image: 'images/IMG_6555_enhanced_straight.webp',
     images: [
-      'images/IMG_6555_enhanced_straight.jpg'
+      'images/IMG_6555_enhanced_straight.webp'
     ],
     selectedColor: 'brown',
     colors: [
@@ -309,9 +309,9 @@ const PRODUCTS = [
         label: 'Brown',
         hex: '#8B4513',
         borderHex: '#D4AF70',
-        image: 'images/IMG_6555_enhanced_straight.jpg',
+        image: 'images/IMG_6555_enhanced_straight.webp',
         images: [
-          'images/IMG_6555_enhanced_straight.jpg'
+          'images/IMG_6555_enhanced_straight.webp'
         ]
       },
       {
@@ -320,10 +320,10 @@ const PRODUCTS = [
         label: 'Green',
         hex: '#1E7E34',
         borderHex: '#D4AF70',
-        image: 'images/IMG_6557_enhanced_straight.jpg',
+        image: 'images/IMG_6557_enhanced_straight.webp',
         images: [
-          'images/IMG_6557_enhanced_straight.jpg',
-          'images/IMG_6558_enhanced_straight.jpg'
+          'images/IMG_6557_enhanced_straight.webp',
+          'images/IMG_6558_enhanced_straight.webp'
         ]
       }
     ],
@@ -334,10 +334,10 @@ const PRODUCTS = [
     name: 'Net designer saree',
     price: 2149,
     category: 'designer',
-    image: 'images/IMG_6519_enhanced_straight.jpg',
+    image: 'images/IMG_6519_enhanced_straight.webp',
     images: [
-      'images/IMG_6519_enhanced_straight.jpg',
-      'images/IMG_6520_enhanced_straight.jpg'
+      'images/IMG_6519_enhanced_straight.webp',
+      'images/IMG_6520_enhanced_straight.webp'
     ],
     selectedColor: 'green',
     colors: [
@@ -347,10 +347,10 @@ const PRODUCTS = [
         label: 'Green',
         hex: '#1B5E3C',
         borderHex: '#D4AF70',
-        image: 'images/IMG_6519_enhanced_straight.jpg',
+        image: 'images/IMG_6519_enhanced_straight.webp',
         images: [
-          'images/IMG_6519_enhanced_straight.jpg',
-          'images/IMG_6520_enhanced_straight.jpg'
+          'images/IMG_6519_enhanced_straight.webp',
+          'images/IMG_6520_enhanced_straight.webp'
         ]
       },
       {
@@ -359,10 +359,10 @@ const PRODUCTS = [
         label: 'Red',
         hex: '#9B111E',
         borderHex: '#D4AF70',
-        image: 'images/IMG_6521_enhanced_straight.jpg',
+        image: 'images/IMG_6521_enhanced_straight.webp',
         images: [
-          'images/IMG_6521_enhanced_straight.jpg',
-          'images/IMG_6522_enhanced_straight.jpg'
+          'images/IMG_6521_enhanced_straight.webp',
+          'images/IMG_6522_enhanced_straight.webp'
         ]
       }
     ],
@@ -373,10 +373,10 @@ const PRODUCTS = [
     name: 'Designer chiffon saree',
     price: 1249,
     category: 'designer',
-    image: 'images/IMG_6559_enhanced_straight.jpg',
+    image: 'images/IMG_6559_enhanced_straight.webp',
     images: [
-      'images/IMG_6559_enhanced_straight.jpg',
-      'images/IMG_6560_enhanced_straight.jpg'
+      'images/IMG_6559_enhanced_straight.webp',
+      'images/IMG_6560_enhanced_straight.webp'
     ],
     selectedColor: 'wine',
     colors: [
@@ -386,10 +386,10 @@ const PRODUCTS = [
         label: 'Wine',
         hex: '#4A1521',
         borderHex: '#D4AF70',
-        image: 'images/IMG_6559_enhanced_straight.jpg',
+        image: 'images/IMG_6559_enhanced_straight.webp',
         images: [
-          'images/IMG_6559_enhanced_straight.jpg',
-          'images/IMG_6560_enhanced_straight.jpg'
+          'images/IMG_6559_enhanced_straight.webp',
+          'images/IMG_6560_enhanced_straight.webp'
         ]
       },
       {
@@ -398,10 +398,10 @@ const PRODUCTS = [
         label: 'Pink',
         hex: '#D96B87',
         borderHex: '#D4AF70',
-        image: 'images/IMG_6561_enhanced_straight.jpg',
+        image: 'images/IMG_6561_enhanced_straight.webp',
         images: [
-          'images/IMG_6561_enhanced_straight.jpg',
-          'images/IMG_6562_enhanced_straight.jpg'
+          'images/IMG_6561_enhanced_straight.webp',
+          'images/IMG_6562_enhanced_straight.webp'
         ]
       },
       {
@@ -410,10 +410,10 @@ const PRODUCTS = [
         label: 'Violet',
         hex: '#9B7EAA',
         borderHex: '#D4AF70',
-        image: 'images/IMG_6563_enhanced_straight.jpg',
+        image: 'images/IMG_6563_enhanced_straight.webp',
         images: [
-          'images/IMG_6563_enhanced_straight.jpg',
-          'images/IMG_6564_enhanced_straight.jpg'
+          'images/IMG_6563_enhanced_straight.webp',
+          'images/IMG_6564_enhanced_straight.webp'
         ]
       },
       {
@@ -422,10 +422,10 @@ const PRODUCTS = [
         label: 'White',
         hex: '#F7F5F0',
         borderHex: '#C5BCAB',
-        image: 'images/IMG_6565_enhanced_straight.jpg',
+        image: 'images/IMG_6565_enhanced_straight.webp',
         images: [
-          'images/IMG_6565_enhanced_straight.jpg',
-          'images/IMG_6566_enhanced_straight.jpg'
+          'images/IMG_6565_enhanced_straight.webp',
+          'images/IMG_6566_enhanced_straight.webp'
         ]
       },
       {
@@ -434,10 +434,10 @@ const PRODUCTS = [
         label: 'Red',
         hex: '#A61732',
         borderHex: '#D4AF70',
-        image: 'images/IMG_6568_enhanced_straight.jpg',
+        image: 'images/IMG_6568_enhanced_straight.webp',
         images: [
-          'images/IMG_6568_enhanced_straight.jpg',
-          'images/IMG_6569_enhanced_straight.jpg'
+          'images/IMG_6568_enhanced_straight.webp',
+          'images/IMG_6569_enhanced_straight.webp'
         ]
       }
     ],
@@ -448,10 +448,10 @@ const PRODUCTS = [
     name: 'Celebrity inspired cotton saree',
     price: 1059,
     category: 'cotton',
-    image: 'images/IMG_6570_enhanced_straight.jpg',
+    image: 'images/IMG_6570_enhanced_straight.webp',
     images: [
-      'images/IMG_6570_enhanced_straight.jpg',
-      'images/IMG_6571_enhanced_straight.jpg'
+      'images/IMG_6570_enhanced_straight.webp',
+      'images/IMG_6571_enhanced_straight.webp'
     ],
     selectedColor: 'violet',
     colors: [
@@ -461,10 +461,10 @@ const PRODUCTS = [
         label: 'Violet',
         hex: '#4B174A',
         borderHex: '#D4AF70',
-        image: 'images/IMG_6570_enhanced_straight.jpg',
+        image: 'images/IMG_6570_enhanced_straight.webp',
         images: [
-          'images/IMG_6570_enhanced_straight.jpg',
-          'images/IMG_6571_enhanced_straight.jpg'
+          'images/IMG_6570_enhanced_straight.webp',
+          'images/IMG_6571_enhanced_straight.webp'
         ]
       },
       {
@@ -473,10 +473,10 @@ const PRODUCTS = [
         label: 'Black',
         hex: '#1A1A1A',
         borderHex: '#D4AF70',
-        image: 'images/IMG_6573_enhanced_straight.jpg',
+        image: 'images/IMG_6573_enhanced_straight.webp',
         images: [
-          'images/IMG_6573_enhanced_straight.jpg',
-          'images/IMG_6572_enhanced_straight.jpg'
+          'images/IMG_6573_enhanced_straight.webp',
+          'images/IMG_6572_enhanced_straight.webp'
         ]
       },
       {
@@ -485,10 +485,10 @@ const PRODUCTS = [
         label: 'Red',
         hex: '#99141D',
         borderHex: '#D4AF70',
-        image: 'images/IMG_6574_enhanced_straight.jpg',
+        image: 'images/IMG_6574_enhanced_straight.webp',
         images: [
-          'images/IMG_6574_enhanced_straight.jpg',
-          'images/IMG_6575_enhanced_straight.jpg'
+          'images/IMG_6574_enhanced_straight.webp',
+          'images/IMG_6575_enhanced_straight.webp'
         ]
       },
       {
@@ -497,10 +497,10 @@ const PRODUCTS = [
         label: 'Blue',
         hex: '#1557A8',
         borderHex: '#D4AF70',
-        image: 'images/IMG_6576_enhanced_straight.jpg',
+        image: 'images/IMG_6576_enhanced_straight.webp',
         images: [
-          'images/IMG_6576_enhanced_straight.jpg',
-          'images/IMG_6577_enhanced_straight.jpg'
+          'images/IMG_6576_enhanced_straight.webp',
+          'images/IMG_6577_enhanced_straight.webp'
         ]
       },
       {
@@ -509,10 +509,10 @@ const PRODUCTS = [
         label: 'Yellow-Green',
         hex: '#709E18',
         borderHex: '#E6CF42',
-        image: 'images/IMG_6579_enhanced_straight.jpg',
+        image: 'images/IMG_6579_enhanced_straight.webp',
         images: [
-          'images/IMG_6579_enhanced_straight.jpg',
-          'images/IMG_6578_enhanced_straight.jpg'
+          'images/IMG_6579_enhanced_straight.webp',
+          'images/IMG_6578_enhanced_straight.webp'
         ]
       },
       {
@@ -521,10 +521,10 @@ const PRODUCTS = [
         label: 'Yellow-Violet',
         hex: '#6A1E5C',
         borderHex: '#A89E18',
-        image: 'images/IMG_6580_enhanced_straight.jpg',
+        image: 'images/IMG_6580_enhanced_straight.webp',
         images: [
-          'images/IMG_6580_enhanced_straight.jpg',
-          'images/IMG_6581_enhanced_straight.jpg'
+          'images/IMG_6580_enhanced_straight.webp',
+          'images/IMG_6581_enhanced_straight.webp'
         ]
       }
     ],
@@ -535,10 +535,10 @@ const PRODUCTS = [
     name: 'Kalyani cotton saree',
     price: 1050,
     category: 'cotton',
-    image: 'images/IMG_6584_enhanced_straight.jpg',
+    image: 'images/IMG_6584_enhanced_straight.webp',
     images: [
-      'images/IMG_6584_enhanced_straight.jpg',
-      'images/IMG_6585_enhanced_straight.jpg'
+      'images/IMG_6584_enhanced_straight.webp',
+      'images/IMG_6585_enhanced_straight.webp'
     ],
     selectedColor: 'green_black',
     colors: [
@@ -548,10 +548,10 @@ const PRODUCTS = [
         label: 'Green & Black',
         hex: '#8CA818',
         borderHex: '#1A1A1A',
-        image: 'images/IMG_6584_enhanced_straight.jpg',
+        image: 'images/IMG_6584_enhanced_straight.webp',
         images: [
-          'images/IMG_6584_enhanced_straight.jpg',
-          'images/IMG_6585_enhanced_straight.jpg'
+          'images/IMG_6584_enhanced_straight.webp',
+          'images/IMG_6585_enhanced_straight.webp'
         ]
       },
       {
@@ -560,10 +560,10 @@ const PRODUCTS = [
         label: 'Red & Orange',
         hex: '#E5A012',
         borderHex: '#C2185B',
-        image: 'images/IMG_6586_enhanced_straight.jpg',
+        image: 'images/IMG_6586_enhanced_straight.webp',
         images: [
-          'images/IMG_6586_enhanced_straight.jpg',
-          'images/IMG_6587_enhanced_straight.jpg'
+          'images/IMG_6586_enhanced_straight.webp',
+          'images/IMG_6587_enhanced_straight.webp'
         ]
       },
       {
@@ -572,10 +572,10 @@ const PRODUCTS = [
         label: 'Blue & Black',
         hex: '#1A1A1A',
         borderHex: '#1976D2',
-        image: 'images/IMG_6588_enhanced_straight.jpg',
+        image: 'images/IMG_6588_enhanced_straight.webp',
         images: [
-          'images/IMG_6588_enhanced_straight.jpg',
-          'images/IMG_6589_enhanced_straight.jpg'
+          'images/IMG_6588_enhanced_straight.webp',
+          'images/IMG_6589_enhanced_straight.webp'
         ]
       }
     ],
@@ -588,9 +588,9 @@ const PRODUCTS = [
     category: 'wedding',
     badge: 'Best Choice',
     badgeType: 'best-choice',
-    image: 'images/IMG_6488_enhanced_straight.jpg',
+    image: 'images/IMG_6488_enhanced_straight.webp',
     images: [
-      'images/IMG_6488_enhanced_straight.jpg'
+      'images/IMG_6488_enhanced_straight.webp'
     ],
     selectedColor: 'magenta',
     colors: [
@@ -600,9 +600,9 @@ const PRODUCTS = [
         label: 'Magenta',
         hex: '#8E1658',
         borderHex: '#D4AF70',
-        image: 'images/IMG_6488_enhanced_straight.jpg',
+        image: 'images/IMG_6488_enhanced_straight.webp',
         images: [
-          'images/IMG_6488_enhanced_straight.jpg'
+          'images/IMG_6488_enhanced_straight.webp'
         ]
       },
       {
@@ -611,10 +611,10 @@ const PRODUCTS = [
         label: 'Red',
         hex: '#B31828',
         borderHex: '#D4AF70',
-        image: 'images/IMG_6489_enhanced_straight.jpg',
+        image: 'images/IMG_6489_enhanced_straight.webp',
         images: [
-          'images/IMG_6489_enhanced_straight.jpg',
-          'images/IMG_6490_enhanced_straight.jpg'
+          'images/IMG_6489_enhanced_straight.webp',
+          'images/IMG_6490_enhanced_straight.webp'
         ]
       },
       {
@@ -623,10 +623,10 @@ const PRODUCTS = [
         label: 'Light Green Border',
         hex: '#6B2337',
         borderHex: '#38B29C',
-        image: 'images/IMG_6491_enhanced_straight.jpg',
+        image: 'images/IMG_6491_enhanced_straight.webp',
         images: [
-          'images/IMG_6491_enhanced_straight.jpg',
-          'images/IMG_6492_enhanced_straight.jpg'
+          'images/IMG_6491_enhanced_straight.webp',
+          'images/IMG_6492_enhanced_straight.webp'
         ]
       }
     ],
@@ -637,10 +637,10 @@ const PRODUCTS = [
     name: 'Soft silk saree',
     price: 3499,
     category: 'silk',
-    image: 'images/IMG_6493_enhanced_straight.jpg',
+    image: 'images/IMG_6493_enhanced_straight.webp',
     images: [
-      'images/IMG_6493_enhanced_straight.jpg',
-      'images/IMG_6494_enhanced_straight.jpg'
+      'images/IMG_6493_enhanced_straight.webp',
+      'images/IMG_6494_enhanced_straight.webp'
     ],
     selectedColor: 'red_mint',
     colors: [
@@ -650,10 +650,10 @@ const PRODUCTS = [
         label: 'Red & Mint',
         hex: '#B31828',
         borderHex: '#4CB8A5',
-        image: 'images/IMG_6493_enhanced_straight.jpg',
+        image: 'images/IMG_6493_enhanced_straight.webp',
         images: [
-          'images/IMG_6493_enhanced_straight.jpg',
-          'images/IMG_6494_enhanced_straight.jpg'
+          'images/IMG_6493_enhanced_straight.webp',
+          'images/IMG_6494_enhanced_straight.webp'
         ]
       },
       {
@@ -662,10 +662,10 @@ const PRODUCTS = [
         label: 'Lite Green',
         hex: '#1D7A56',
         borderHex: '#8B1E2D',
-        image: 'images/IMG_6495_enhanced_straight.jpg',
+        image: 'images/IMG_6495_enhanced_straight.webp',
         images: [
-          'images/IMG_6495_enhanced_straight.jpg',
-          'images/IMG_6496_enhanced_straight.jpg'
+          'images/IMG_6495_enhanced_straight.webp',
+          'images/IMG_6496_enhanced_straight.webp'
         ]
       }
     ],
@@ -676,10 +676,10 @@ const PRODUCTS = [
     name: 'Soft silk saree',
     price: 3499,
     category: 'silk',
-    image: 'images/IMG_6498_enhanced_straight.jpg',
+    image: 'images/IMG_6498_enhanced_straight.webp',
     images: [
-      'images/IMG_6498_enhanced_straight.jpg',
-      'images/IMG_6497_enhanced_straight.jpg'
+      'images/IMG_6498_enhanced_straight.webp',
+      'images/IMG_6497_enhanced_straight.webp'
     ],
     selectedColor: 'violet_green',
     colors: [
@@ -689,10 +689,10 @@ const PRODUCTS = [
         label: 'Violet & Green',
         hex: '#3E1854',
         borderHex: '#2BAE92',
-        image: 'images/IMG_6498_enhanced_straight.jpg',
+        image: 'images/IMG_6498_enhanced_straight.webp',
         images: [
-          'images/IMG_6498_enhanced_straight.jpg',
-          'images/IMG_6497_enhanced_straight.jpg'
+          'images/IMG_6498_enhanced_straight.webp',
+          'images/IMG_6497_enhanced_straight.webp'
         ]
       },
       {
@@ -701,10 +701,10 @@ const PRODUCTS = [
         label: 'Yellow',
         hex: '#DCA212',
         borderHex: '#7E1628',
-        image: 'images/IMG_6499_enhanced_straight.jpg',
+        image: 'images/IMG_6499_enhanced_straight.webp',
         images: [
-          'images/IMG_6499_enhanced_straight.jpg',
-          'images/IMG_6500_enhanced_straight.jpg'
+          'images/IMG_6499_enhanced_straight.webp',
+          'images/IMG_6500_enhanced_straight.webp'
         ]
       }
     ],
@@ -715,11 +715,11 @@ const PRODUCTS = [
     name: 'Soft silk saree',
     price: 3499,
     category: 'silk',
-    image: 'images/IMG_6502_enhanced_straight.jpg',
+    image: 'images/IMG_6502_enhanced_straight.webp',
     images: [
-      'images/IMG_6502_enhanced_straight.jpg',
-      'images/IMG_6505_enhanced_straight.jpg',
-      'images/IMG_6506_enhanced_straight.jpg'
+      'images/IMG_6502_enhanced_straight.webp',
+      'images/IMG_6505_enhanced_straight.webp',
+      'images/IMG_6506_enhanced_straight.webp'
     ],
     selectedColor: 'mustard_purple',
     colors: [
@@ -729,11 +729,11 @@ const PRODUCTS = [
         label: 'Mustard & Purple',
         hex: '#C59A1A',
         borderHex: '#4A1D65',
-        image: 'images/IMG_6502_enhanced_straight.jpg',
+        image: 'images/IMG_6502_enhanced_straight.webp',
         images: [
-          'images/IMG_6502_enhanced_straight.jpg',
-          'images/IMG_6505_enhanced_straight.jpg',
-          'images/IMG_6506_enhanced_straight.jpg'
+          'images/IMG_6502_enhanced_straight.webp',
+          'images/IMG_6505_enhanced_straight.webp',
+          'images/IMG_6506_enhanced_straight.webp'
         ]
       }
     ],
@@ -744,10 +744,10 @@ const PRODUCTS = [
     name: 'Semi silk saree',
     price: 1050,
     category: 'silk',
-    image: 'images/IMG_6507_enhanced_straight.jpg',
+    image: 'images/IMG_6507_enhanced_straight.webp',
     images: [
-      'images/IMG_6507_enhanced_straight.jpg',
-      'images/IMG_6508_enhanced_straight.jpg'
+      'images/IMG_6507_enhanced_straight.webp',
+      'images/IMG_6508_enhanced_straight.webp'
     ],
     selectedColor: 'rani_pink',
     colors: [
@@ -757,10 +757,10 @@ const PRODUCTS = [
         label: 'Rani Pink',
         hex: '#D81B60',
         borderHex: '#B87333',
-        image: 'images/IMG_6507_enhanced_straight.jpg',
+        image: 'images/IMG_6507_enhanced_straight.webp',
         images: [
-          'images/IMG_6507_enhanced_straight.jpg',
-          'images/IMG_6508_enhanced_straight.jpg'
+          'images/IMG_6507_enhanced_straight.webp',
+          'images/IMG_6508_enhanced_straight.webp'
         ]
       }
     ],
@@ -771,10 +771,10 @@ const PRODUCTS = [
     name: 'Semi modal silk saree',
     price: 1100,
     category: 'party',
-    image: 'images/IMG_6483.jpg',
+    image: 'images/IMG_6483.webp',
     images: [
-      'images/IMG_6483.jpg',
-      'images/IMG_6484.jpg'
+      'images/IMG_6483.webp',
+      'images/IMG_6484.webp'
     ],
     selectedColor: 'black',
     colors: [
@@ -784,10 +784,10 @@ const PRODUCTS = [
         label: 'Black',
         hex: '#181818',
         borderHex: '#D4AF70',
-        image: 'images/IMG_6483.jpg',
+        image: 'images/IMG_6483.webp',
         images: [
-          'images/IMG_6483.jpg',
-          'images/IMG_6484.jpg'
+          'images/IMG_6483.webp',
+          'images/IMG_6484.webp'
         ]
       }
     ],
@@ -798,9 +798,9 @@ const PRODUCTS = [
     name: 'Crush chiffon saree',
     price: 750,
     category: 'party',
-    image: 'images/IMG_6477.jpg',
+    image: 'images/IMG_6477.webp',
     images: [
-      'images/IMG_6477.jpg'
+      'images/IMG_6477.webp'
     ],
     selectedColor: 'mauve',
     colors: [
@@ -810,8 +810,8 @@ const PRODUCTS = [
         label: 'Mauve',
         hex: '#B85278',
         borderHex: '#D4AF70',
-        image: 'images/IMG_6477.jpg',
-        images: ['images/IMG_6477.jpg']
+        image: 'images/IMG_6477.webp',
+        images: ['images/IMG_6477.webp']
       },
       {
         id: 'yellow',
@@ -819,8 +819,8 @@ const PRODUCTS = [
         label: 'Yellow',
         hex: '#D4B826',
         borderHex: '#D4AF70',
-        image: 'images/IMG_6479.jpg',
-        images: ['images/IMG_6479.jpg']
+        image: 'images/IMG_6479.webp',
+        images: ['images/IMG_6479.webp']
       },
       {
         id: 'sky_blue',
@@ -828,8 +828,8 @@ const PRODUCTS = [
         label: 'Sky Blue',
         hex: '#5B9BB0',
         borderHex: '#D4AF70',
-        image: 'images/IMG_6480.jpg',
-        images: ['images/IMG_6480.jpg']
+        image: 'images/IMG_6480.webp',
+        images: ['images/IMG_6480.webp']
       },
       {
         id: 'violet',
@@ -837,8 +837,8 @@ const PRODUCTS = [
         label: 'Violet',
         hex: '#4A1E5C',
         borderHex: '#D4AF70',
-        image: 'images/IMG_6481.jpg',
-        images: ['images/IMG_6481.jpg', 'images/IMG_6482.jpg']
+        image: 'images/IMG_6481.webp',
+        images: ['images/IMG_6481.webp', 'images/IMG_6482.webp']
       }
     ],
     description: 'Chic Rangoli NX exclusive designer saree crafted from soft crush chiffon fabric adorned with delicate golden sequin stripe embroidery and artisan handcrafted tassels. Drapes effortlessly and offers a graceful, modern festive look. Available in Mauve, Mustard Yellow, Sky Blue, and Royal Violet.'
@@ -848,11 +848,11 @@ const PRODUCTS = [
     name: 'Semi silk saree',
     price: 850,
     category: 'silk',
-    image: 'images/IMG_6475.jpg',
+    image: 'images/IMG_6475.webp',
     images: [
-      'images/IMG_6475.jpg',
-      'images/IMG_6474.jpg',
-      'images/IMG_6476.jpg'
+      'images/IMG_6475.webp',
+      'images/IMG_6474.webp',
+      'images/IMG_6476.webp'
     ],
     selectedColor: 'purple',
     colors: [
@@ -862,11 +862,11 @@ const PRODUCTS = [
         label: 'Purple',
         hex: '#4B2163',
         borderHex: '#D4AF70',
-        image: 'images/IMG_6475.jpg',
+        image: 'images/IMG_6475.webp',
         images: [
-          'images/IMG_6475.jpg',
-          'images/IMG_6474.jpg',
-          'images/IMG_6476.jpg'
+          'images/IMG_6475.webp',
+          'images/IMG_6474.webp',
+          'images/IMG_6476.webp'
         ]
       },
       {
@@ -875,10 +875,10 @@ const PRODUCTS = [
         label: 'Pink',
         hex: '#B82860',
         borderHex: '#D4AF70',
-        image: 'images/IMG_6472.jpg',
+        image: 'images/IMG_6472.webp',
         images: [
-          'images/IMG_6472.jpg',
-          'images/IMG_6473.jpg'
+          'images/IMG_6472.webp',
+          'images/IMG_6473.webp'
         ]
       }
     ],
@@ -889,10 +889,10 @@ const PRODUCTS = [
     name: 'Semi banarasi saree',
     price: 1100,
     category: 'silk',
-    image: 'images/IMG_6467.jpg',
+    image: 'images/IMG_6467.webp',
     images: [
-      'images/IMG_6467.jpg',
-      'images/image.jpg'
+      'images/IMG_6467.webp',
+      'images/image.webp'
     ],
     selectedColor: 'royal_blue',
     colors: [
@@ -902,10 +902,10 @@ const PRODUCTS = [
         label: 'Royal Blue',
         hex: '#183884',
         borderHex: '#18A2B8',
-        image: 'images/IMG_6467.jpg',
+        image: 'images/IMG_6467.webp',
         images: [
-          'images/IMG_6467.jpg',
-          'images/image.jpg'
+          'images/IMG_6467.webp',
+          'images/image.webp'
         ]
       }
     ],
@@ -916,10 +916,10 @@ const PRODUCTS = [
     name: 'Golden soft tissue saree',
     price: 850,
     category: 'silk',
-    image: 'images/IMG_6471.jpg',
+    image: 'images/IMG_6471.webp',
     images: [
-      'images/IMG_6471.jpg',
-      'images/IMG_6470.jpg'
+      'images/IMG_6471.webp',
+      'images/IMG_6470.webp'
     ],
     selectedColor: 'gold',
     colors: [
@@ -929,10 +929,10 @@ const PRODUCTS = [
         label: 'Gold',
         hex: '#D4AF37',
         borderHex: '#E6CA65',
-        image: 'images/IMG_6471.jpg',
+        image: 'images/IMG_6471.webp',
         images: [
-          'images/IMG_6471.jpg',
-          'images/IMG_6470.jpg'
+          'images/IMG_6471.webp',
+          'images/IMG_6470.webp'
         ]
       }
     ],
@@ -943,10 +943,10 @@ const PRODUCTS = [
     name: 'Bridal tissue pure silk saree',
     price: 4499,
     category: 'silk',
-    image: 'images/IMG_6485.jpg',
+    image: 'images/IMG_6485.webp',
     images: [
-      'images/IMG_6485.jpg',
-      'images/IMG_6486.jpg'
+      'images/IMG_6485.webp',
+      'images/IMG_6486.webp'
     ],
     selectedColor: 'gold_purple',
     colors: [
@@ -956,10 +956,10 @@ const PRODUCTS = [
         label: 'Gold & Purple',
         hex: '#D1C27D',
         borderHex: '#521469',
-        image: 'images/IMG_6485.jpg',
+        image: 'images/IMG_6485.webp',
         images: [
-          'images/IMG_6485.jpg',
-          'images/IMG_6486.jpg'
+          'images/IMG_6485.webp',
+          'images/IMG_6486.webp'
         ]
       }
     ],
@@ -1221,7 +1221,7 @@ function renderProducts() {
           ${isOOS
         ? `<span class="product-badge badge-outofstock">Out of Stock</span>`
         : (p.badge || p.isBestSeller ? `<span class="product-badge ${p.badgeType === 'our-choice' ? 'badge-our-choice' : (p.badgeType === 'best-choice' ? 'badge-best-choice' : 'badge-bestseller')}">${p.badgeType ? '✦' : '★'} ${p.badge || 'Best Seller'}</span>` : '')}
-          <img src="${currentPrimary}" alt="${p.name}${activeColorObj ? ' (' + activeColorObj.name + ')' : ''} — CB TRENDZ Saree Collection" loading="lazy" style="object-position: center center; object-fit: cover;" onerror="this.onerror=null; this.src='images/saree1.jpg';" />
+          <img src="${currentPrimary}" alt="${p.name}${activeColorObj ? ' (' + activeColorObj.name + ')' : ''} — CB TRENDZ Saree Collection" loading="lazy" style="object-position: center center; object-fit: cover;" onerror="this.onerror=null; this.src='images/saree1.webp';" />
           <button class="product-wish-btn ${isWish ? 'active' : ''}" data-id="${p.id}" aria-label="Add ${p.name} to wishlist" title="Add to wishlist">
             ${isWish ? '♥' : '♡'}
           </button>
@@ -1490,7 +1490,7 @@ function updateCartUI() {
 
     return `
       <div class="drawer-item" data-id="${product.id}">
-        <img src="${product.image}" alt="${product.name}" class="drawer-item-img" onerror="this.onerror=null; this.src='images/saree1.jpg';" />
+        <img src="${product.image}" alt="${product.name}" class="drawer-item-img" onerror="this.onerror=null; this.src='images/saree1.webp';" />
         <div class="drawer-item-details">
           <div>
             <h4 class="drawer-item-title">${product.name}</h4>
@@ -1537,7 +1537,7 @@ function updateWishlistUI() {
 
     return `
       <div class="drawer-item" data-id="${product.id}">
-        <img src="${product.image}" alt="${product.name}" class="drawer-item-img" onerror="this.onerror=null; this.src='images/saree1.jpg';" />
+        <img src="${product.image}" alt="${product.name}" class="drawer-item-img" onerror="this.onerror=null; this.src='images/saree1.webp';" />
         <div class="drawer-item-details">
           <div>
             <h4 class="drawer-item-title">${product.name}</h4>
@@ -1637,7 +1637,7 @@ function openQuickView(productId) {
     ${hasMultipleImages ? `
       <div class="modal-img-box qv-slider-box">
         <div class="qv-main-display">
-          <img id="qv-main-img" src="${currentImages[0]}" alt="${p.name}" onerror="this.onerror=null; this.src='images/saree1.jpg';" />
+          <img id="qv-main-img" src="${currentImages[0]}" alt="${p.name}" onerror="this.onerror=null; this.src='images/saree1.webp';" />
           <button type="button" class="qv-slider-btn qv-slider-prev" onclick="slideQuickView(${p.id}, -1)" aria-label="Previous view">‹</button>
           <button type="button" class="qv-slider-btn qv-slider-next" onclick="slideQuickView(${p.id}, 1)" aria-label="Next view">›</button>
           <div class="qv-slider-counter"><span id="qv-counter-cur">1</span> / ${currentImages.length}</div>
@@ -1645,7 +1645,7 @@ function openQuickView(productId) {
         <div class="qv-thumbs-row">
           ${currentImages.map((img, i) => `
             <button type="button" class="qv-thumb-btn ${i === 0 ? 'active' : ''}" data-index="${i}" onclick="selectQuickViewImage(${p.id}, ${i})" aria-label="View photo ${i + 1}">
-              <img src="${img}" alt="${p.name} view ${i + 1}" onerror="this.onerror=null; this.src='images/saree1.jpg';" />
+              <img src="${img}" alt="${p.name} view ${i + 1}" onerror="this.onerror=null; this.src='images/saree1.webp';" />
             </button>
           `).join('')}
         </div>
@@ -1653,7 +1653,7 @@ function openQuickView(productId) {
     ` : `
       <div class="modal-img-box qv-slider-box">
         <div class="qv-main-display">
-          <img id="qv-main-img" src="${currentPrimary}" alt="${p.name}" onerror="this.onerror=null; this.src='images/saree1.jpg';" />
+          <img id="qv-main-img" src="${currentPrimary}" alt="${p.name}" onerror="this.onerror=null; this.src='images/saree1.webp';" />
         </div>
       </div>
     `}
@@ -2350,15 +2350,53 @@ let isPaymentSignalPending = false;
 let hasUserOpenedPhonePe = false;
 let isProcessingPayment = false;
 
+const OVERLOAD_STATUS_CODES = new Set([429, 502, 503, 504]);
+const FRIENDLY_OVERLOAD_MSG = 'Our website is busy due to high traffic right now. Please wait a few seconds and try again — your cart is safe!';
+
+async function fetchJsonWithRetry(url, options = {}, config = {}) {
+  const {
+    timeoutMs = 15000,
+    retries = 1,
+    retryDelayMs = 1200,
+    onRetry = null
+  } = config;
+
+  for (let attempt = 0; attempt <= retries; attempt++) {
+    const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
+    try {
+      const res = await fetch(url, controller ? { ...options, signal: controller.signal } : options);
+      if (timer) clearTimeout(timer);
+
+      const data = await res.json().catch(() => null);
+      const overloaded = OVERLOAD_STATUS_CODES.has(res.status) || (!res.ok && !data);
+
+      if (overloaded && attempt < retries) {
+        if (typeof onRetry === 'function') onRetry(attempt + 1);
+        await new Promise(resolve => setTimeout(resolve, retryDelayMs * (attempt + 1)));
+        continue;
+      }
+
+      return { ok: res.ok, status: res.status, overloaded, timedOut: false, data };
+    } catch (err) {
+      if (timer) clearTimeout(timer);
+      const timedOut = err && err.name === 'AbortError';
+      if (attempt < retries) {
+        if (typeof onRetry === 'function') onRetry(attempt + 1);
+        await new Promise(resolve => setTimeout(resolve, retryDelayMs * (attempt + 1)));
+        continue;
+      }
+      return { ok: false, status: 0, overloaded: true, timedOut, data: null, error: err };
+    }
+  }
+}
+
 // Query backend payment config
 async function fetchGatewayConfig() {
   try {
-    const res = await fetch(`${API_BASE}/api/config`);
-    if (res.ok) {
-      const data = await res.json();
-      if (data.cashfree) {
-        cashfreeGatewayConfig = data.cashfree;
-      }
+    const result = await fetchJsonWithRetry(`${API_BASE}/api/config`, {}, { timeoutMs: 8000, retries: 1 });
+    if (result.ok && result.data && result.data.cashfree) {
+      cashfreeGatewayConfig = result.data.cashfree;
     }
   } catch (e) {
     console.warn('Payment gateway config notice:', e.message);
@@ -2495,19 +2533,37 @@ async function goToPaymentStep() {
 
   // Create verified Cashfree order on backend, then redirect directly to Cashfree Payment Server
   try {
-    const res = await fetch(`${API_BASE}/api/create-order`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        items: currentCheckoutItems,
-        customer: currentCustomer
-      })
-    });
+    const result = await fetchJsonWithRetry(
+      `${API_BASE}/api/create-order`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          items: currentCheckoutItems,
+          customer: currentCustomer
+        })
+      },
+      {
+        timeoutMs: 18000,
+        retries: 1,
+        retryDelayMs: 1200,
+        onRetry: () => {
+          if (btnGotoText) btnGotoText.textContent = 'High traffic — retrying...';
+        }
+      }
+    );
 
-    const data = await res.json();
-    if (!res.ok || !data.success) {
+    const data = result.data;
+    if (!result.ok || !data || !data.success) {
       resetProceedBtn();
-      showToast(data.message || 'Unable to start Cashfree checkout. Please try again.');
+      const isLocal = (window.location.protocol === 'file:' || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
+      if (result.status === 0 && isLocal && !result.timedOut) {
+        showToast('Payment server is offline. Please run "node server/server.js" and open http://localhost:5000.');
+      } else if (result.overloaded) {
+        showToast((data && data.message) || FRIENDLY_OVERLOAD_MSG);
+      } else {
+        showToast((data && data.message) || 'Unable to start checkout right now. Please try again in a moment.');
+      }
       return;
     }
 
@@ -2562,10 +2618,7 @@ async function goToPaymentStep() {
   } catch (err) {
     resetProceedBtn();
     console.error('Error contacting backend server:', err);
-    const isLocal = (window.location.protocol === 'file:' || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
-    showToast(isLocal
-      ? 'Payment server is offline. Please run "node server/server.js" and open http://localhost:5000.'
-      : 'Could not reach payment server (/api/create-order). Ensure backend/serverless functions are deployed.');
+    showToast(FRIENDLY_OVERLOAD_MSG);
   }
 }
 
@@ -2600,12 +2653,20 @@ async function checkPaymentStatusOnce(orderId, isManualClick = false) {
   if (!orderId || isOrderConfirmed) return;
 
   try {
-    const res = await fetch(`${API_BASE}/api/verify-payment?order_id=${encodeURIComponent(orderId)}`);
-    if (!res.ok) {
-      if (isManualClick) showToast('Could not reach payment server. Please verify network.');
+    const result = await fetchJsonWithRetry(
+      `${API_BASE}/api/verify-payment?order_id=${encodeURIComponent(orderId)}`,
+      {},
+      { timeoutMs: 12000, retries: 0 }
+    );
+    const data = result.data;
+    if (!result.ok || !data) {
+      if (isManualClick) {
+        showToast(result.overloaded
+          ? 'Busy right now — still checking your payment. Please wait a few seconds.'
+          : 'Could not reach payment server. Please verify your internet connection.');
+      }
       return;
     }
-    const data = await res.json();
 
     if (data.success && data.status === 'PAID') {
       stopPaymentStatusPolling();
@@ -2871,7 +2932,7 @@ function openCheckoutModal() {
       quantity: item.quantity,
       name: p ? (col ? `${p.name} - ${col.name}` : p.name) : 'Saree',
       price: p ? p.price : 0,
-      image: col ? col.image : (p ? p.image : 'images/saree1.jpg'),
+      image: col ? col.image : (p ? p.image : 'images/saree1.webp'),
       colorId: col ? col.id : (item.colorId || 'default'),
       color: col ? col.name : item.colorName
     };
@@ -2955,7 +3016,7 @@ function openCheckoutModalWithItems(items) {
       const itemTot = item.price * item.quantity;
       return `
         <div class="checkout-item-row">
-          <img src="${item.image}" alt="${item.name}" class="checkout-item-img" onerror="this.onerror=null; this.src='images/saree1.jpg';" />
+          <img src="${item.image}" alt="${item.name}" class="checkout-item-img" onerror="this.onerror=null; this.src='images/saree1.webp';" />
           <div class="checkout-item-name">
             <strong>${item.name}</strong>
             <div class="checkout-item-qty">Qty: ${item.quantity} × ${formatINR(item.price)}</div>
@@ -3200,7 +3261,7 @@ function showOrderSuccess(order) {
         ${items.map(item => `
           <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.86rem; margin-bottom:8px; padding-bottom:6px; border-bottom:1px dashed #EDE5DA;">
             <div style="display:flex; align-items:center; gap:10px;">
-              <img src="${item.image}" alt="${item.name}" style="width:44px; height:44px; object-fit:cover; border-radius:6px; border:1px solid #D1C4E9;" onerror="this.onerror=null; this.src='images/saree1.jpg';" />
+              <img src="${item.image}" alt="${item.name}" style="width:44px; height:44px; object-fit:cover; border-radius:6px; border:1px solid #D1C4E9;" onerror="this.onerror=null; this.src='images/saree1.webp';" />
               <div>
                 <strong>${item.name}</strong>
                 <div style="font-size:0.75rem; color:#7A7272;">Qty: ${item.quantity || 1} × ${formatINR(item.price)}</div>
