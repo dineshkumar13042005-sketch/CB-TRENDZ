@@ -25,7 +25,8 @@ const PRODUCTS = [
     category: 'cotton',
     isBestSeller: true,
     badge: 'Best Seller',
-    stockLeft: 2,
+    stockLeft: 0,
+    isOutOfStock: true,
     image: 'images/IMG_6513.webp',
     images: [
       'images/IMG_6513.webp',
@@ -1053,6 +1054,7 @@ function saveLocalStockState(keys, remMap) {
 
 function getEffectiveStockLeft(product, colorId) {
   if (!product) return 1;
+  if (product.isOutOfStock || product.stockLeft === 0) return 0;
   const key = getProductVariantKey(product, colorId);
   if (outOfStockKeys.includes(key)) return 0;
   if (remainingStockByKey[key] !== undefined) {
@@ -1073,6 +1075,7 @@ function getProductVariantKey(product, colorId) {
 function isVariantOutOfStock(productId, colorId) {
   const p = PRODUCTS.find(prod => prod.id === parseInt(productId, 10));
   if (!p) return false;
+  if (p.isOutOfStock || p.stockLeft === 0) return true;
   return outOfStockKeys.includes(getProductVariantKey(p, colorId));
 }
 

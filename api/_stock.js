@@ -23,7 +23,7 @@ const STOCK_FILE = path.join(DATA_DIR, 'stock-state.json');
 const REDIS_KEY = 'cbtrendz:stock_state_v1';
 
 const INITIAL_STOCK_BY_ID = {
-  1: 2,
+  1: 0,
   2: 4
 };
 
@@ -56,6 +56,14 @@ function normalizeState(rawState) {
   Object.keys(remainingByKey).forEach(k => {
     if (Number(remainingByKey[k]) <= 0) {
       outSet.add(String(k).toLowerCase());
+    }
+  });
+
+  Object.entries(INITIAL_STOCK_BY_ID).forEach(([id, qty]) => {
+    if (Number(qty) <= 0) {
+      const k = `${id}:default`;
+      remainingByKey[k] = 0;
+      outSet.add(k);
     }
   });
 
