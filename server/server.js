@@ -23,7 +23,7 @@ require('dotenv').config({ path: path.join(__dirname, '..', '.env') });
 require('dotenv').config({ path: path.join(__dirname, '.env') });
 
 const { sendOrderWhatsAppNotification } = require('../api/_whatsapp');
-const { sendOrderEmailNotification, formatPaymentMethodLabel } = require('../api/_mailer');
+const { sendOrderEmailNotification, sendCheckoutInitiatedEmailNotification, formatPaymentMethodLabel } = require('../api/_mailer');
 const {
   SERVER_CATALOG,
   verifyCartItems,
@@ -304,6 +304,10 @@ app.post('/api/cashfree/create-order', async (req, res) => {
     };
 
     saveOrder(newOrder);
+
+    await sendCheckoutInitiatedEmailNotification(newOrder, {
+      siteOrigin: resolveSiteOrigin(req)
+    }).catch(() => null);
 
     return res.json({
       success: true,
@@ -818,6 +822,10 @@ app.post('/api/create-qr', async (req, res) => {
       createdAt: new Date().toISOString()
     };
     saveOrder(newOrder);
+
+    await sendCheckoutInitiatedEmailNotification(newOrder, {
+      siteOrigin: resolveSiteOrigin(req)
+    }).catch(() => null);
 
     return res.json({
       success: true,

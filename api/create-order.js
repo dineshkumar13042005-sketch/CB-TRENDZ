@@ -16,6 +16,7 @@ const {
   fetchWithTimeout,
   isOverloadStatus
 } = require('./_cashfree');
+const { sendCheckoutInitiatedEmailNotification } = require('./_mailer');
 
 function resolveOrigin(req) {
   const proto = (req.headers['x-forwarded-proto'] || 'https').split(',')[0].trim();
@@ -41,7 +42,7 @@ module.exports = async function handler(req, res) {
     const body = typeof req.body === 'string' ? JSON.parse(req.body) : (req.body || {});
     const { items, customer } = body;
 
-    const { verifiedItems, deliveryCharge, totalInINR } = verifyCartItems(items, customer && customer.state);
+    const { verifiedItems, subtotalInINR, deliveryCharge, totalInINR } = verifyCartItems(items, customer && customer.state);
     const orderId = `CBT_${Date.now()}_${Math.floor(1000 + Math.random() * 9000)}`;
     const orderCreatedAt = new Date().toISOString();
 
@@ -147,6 +148,21 @@ module.exports = async function handler(req, res) {
       paymentSessionId = cfData.payment_session_id;
       cfOrderId = cfData.cf_order_id;
     }
+
+    await sendCheckoutInitiatedEmailNotification({
+      orderId,
+      cfOrderId,
+      items: verifiedItems,
+      subtotalInINR,
+      deliveryCharge,
+      amount: totalInINR,
+      customer: {
+        ...cust,
+        name: customerName,
+        phone: cleanPhone
+      },
+      createdAt: orderCreatedAt
+    }, { siteOrigin: origin }).catch(() => null);
 
     const upiUri = `upi://pay?pa=8778522690@upi&pn=${encodeURIComponent('CB TRENDZ')}&am=${totalInINR}&cu=INR&tn=${encodeURIComponent(`Saree Order ${orderId}`)}`;
 

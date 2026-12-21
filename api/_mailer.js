@@ -570,9 +570,84 @@ async function sendOrderEmailNotification(orderInfo, options = {}) {
   }
 }
 
+/**
+ * Sends an admin notification email to cbtrendzofficial@gmail.com when a customer
+ * fills their delivery details and clicks "Proceed to Pay" (before Cashfree payment completes).
+ * Clearly labeled as PAYMENT PENDING so it is never confused with a verified PAID order.
+ */
+async function sendCheckoutInitiatedEmailNotification(orderInfo, options = {}) {
+  const orderId = String(orderInfo.orderId || orderInfo.order_id || '').trim();
+  const status = getEmailConfigStatus();
+  const dedupeKey = `initiated:${orderId}`;
+
+  if (!orderId) {
+    return { configured: status.configured, sent: false, notifyEmail: ADMIN_ORDER_EMAIL, reason: 'missing_order_id' };
+  }
+  if (dispatchedEmails.has(dedupeKey)) {
+    return { ...dispatchedEmails.get(dedupeKey), duplicatePrevented: true };
+  }
+  if (inFlightEmails.has(dedupeKey)) {
+    return inFlightEmails.get(dedupeKey);
+  }
+  if (!status.configured) {
+    return { configured: false, sent: false, notifyEmail: ADMIN_ORDER_EMAIL, reason: 'email_not_configured' };
+  }
+
+  const sendPromise = (async () => {
+    try {
+      const provider = resolveEmailProvider();
+      const custName = (orderInfo.customer && orderInfo.customer.name) ? orderInfo.customer.name : 'Customer';
+      const amount = Number(orderInfo.amount || orderInfo.order_amount || 0);
+      const content = buildAdminOrderEmail({
+        ...orderInfo,
+        paymentId: 'Awaiting Payment',
+        transactionRef: 'Pending Cashfree Checkout',
+        paymentMethod: 'Cashfree (Proceed to Pay Clicked)',
+        paymentStatus: 'CHECKOUT INITIATED (PAYMENT PENDING)'
+      }, options.siteOrigin, true);
+
+      content.subject = `⏳ Checkout Initiated #${orderId} — ${custName} (${formatINR(amount)} - Pending)`;
+      content.text = `STATUS: CHECKOUT INITIATED (CUSTOMER CLICKED PROCEED TO PAY — PAYMENT PENDING)\n\n` + content.text;
+      content.html = content.html.replace(
+        '<body',
+        '<body'
+      ).replace(
+        'NEW VERIFIED SAREE ORDER',
+        'CHECKOUT INITIATED — PAYMENT PENDING'
+      );
+
+      const result = await sendViaNodemailerWithRetry(provider, ADMIN_ORDER_EMAIL, content, 1);
+      const summary = {
+        configured: true,
+        sent: Boolean(result.ok),
+        provider: provider.name,
+        notifyEmail: ADMIN_ORDER_EMAIL,
+        messageId: result.messageId || null,
+        error: result.error || null
+      };
+      if (summary.sent) {
+        dispatchedEmails.set(dedupeKey, summary);
+        console.log(`📧 [AdminEmail] Sent checkout-initiated notice for ${orderId} to ${ADMIN_ORDER_EMAIL}`);
+      }
+      return summary;
+    } catch (err) {
+      console.warn(`[AdminEmail] Checkout-initiated email skipped for ${orderId}:`, err.message);
+      return { configured: true, sent: false, notifyEmail: ADMIN_ORDER_EMAIL, error: err.message };
+    }
+  })();
+
+  inFlightEmails.set(dedupeKey, sendPromise);
+  try {
+    return await sendPromise;
+  } finally {
+    inFlightEmails.delete(dedupeKey);
+  }
+}
+
 module.exports = {
   ADMIN_ORDER_EMAIL,
   sendOrderEmailNotification,
+  sendCheckoutInitiatedEmailNotification,
   getEmailConfigStatus,
   buildAdminOrderEmail,
   normalizeEmailItems,

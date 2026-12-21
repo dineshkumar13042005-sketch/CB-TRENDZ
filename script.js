@@ -13,7 +13,7 @@ const STORE_CONFIG = {
   tagline: 'Ladies Fashion & Accessories',
   whatsappNumber: '918778522690',
   currencySymbol: '₹',
-  itemsPerPage: 24
+  itemsPerPage: 8
 };
 
 // Saree Products Collection
