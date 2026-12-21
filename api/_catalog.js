@@ -70,6 +70,7 @@ const SERVER_CATALOG = {
     id: 9,
     name: 'Cotton Saree',
     price: 1,
+    freeDelivery: true,
     category: 'cotton',
     image: 'images/IMG_6555_enhanced_straight.webp',
     images: ['images/IMG_6555_enhanced_straight.webp'],
