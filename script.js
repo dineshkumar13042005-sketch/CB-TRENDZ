@@ -589,6 +589,8 @@ const PRODUCTS = [
     category: 'wedding',
     badge: 'Best Choice',
     badgeType: 'best-choice',
+    stockLeft: 0,
+    isOutOfStock: true,
     image: 'images/IMG_6488_enhanced_straight.webp',
     images: [
       'images/IMG_6488_enhanced_straight.webp'

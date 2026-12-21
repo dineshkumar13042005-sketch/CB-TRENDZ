@@ -24,7 +24,8 @@ const REDIS_KEY = 'cbtrendz:stock_state_v1';
 
 const INITIAL_STOCK_BY_ID = {
   1: 0,
-  2: 4
+  2: 4,
+  14: 0
 };
 
 const memoryState = {
@@ -61,9 +62,18 @@ function normalizeState(rawState) {
 
   Object.entries(INITIAL_STOCK_BY_ID).forEach(([id, qty]) => {
     if (Number(qty) <= 0) {
-      const k = `${id}:default`;
-      remainingByKey[k] = 0;
-      outSet.add(k);
+      const prod = SERVER_CATALOG[Number(id)];
+      if (prod && Array.isArray(prod.colors) && prod.colors.length > 0) {
+        prod.colors.forEach(c => {
+          const k = `${id}:${String(c.id).toLowerCase()}`;
+          remainingByKey[k] = 0;
+          outSet.add(k);
+        });
+      } else {
+        const k = `${id}:default`;
+        remainingByKey[k] = 0;
+        outSet.add(k);
+      }
     }
   });
 
