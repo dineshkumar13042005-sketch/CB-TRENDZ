@@ -51,8 +51,7 @@ const PRODUCTS = [
     category: 'silk',
     image: 'images/green_turquoise_saree.webp',
     images: [
-      'images/green_turquoise_saree.webp',
-      'images/Folded Green Sari with Gold Motifs.webp'
+      'images/green_turquoise_saree.webp'
     ],
     selectedColor: 'green',
     colors: [
@@ -64,8 +63,7 @@ const PRODUCTS = [
         borderHex: '#0892A5',
         image: 'images/green_turquoise_saree.webp',
         images: [
-          'images/green_turquoise_saree.webp',
-          'images/Folded Green Sari with Gold Motifs.webp'
+          'images/green_turquoise_saree.webp'
         ]
       },
       {
