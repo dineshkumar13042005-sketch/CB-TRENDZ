@@ -2079,6 +2079,17 @@ function initEvents() {
   if (mobileWishToggle) mobileWishToggle.addEventListener('click', openWishlistDrawer);
   if (wishClose) wishClose.addEventListener('click', closeWishlistDrawer);
 
+  // Enforce 10-digit numeric-only input on Mobile Number field
+  const custPhoneInput = document.getElementById('cust-phone');
+  if (custPhoneInput) {
+    custPhoneInput.addEventListener('input', () => {
+      const digitsOnly = custPhoneInput.value.replace(/\D/g, '').slice(0, 10);
+      if (custPhoneInput.value !== digitsOnly) {
+        custPhoneInput.value = digitsOnly;
+      }
+    });
+  }
+
   // Overlay click closes all drawers & modals
   const overlay = document.getElementById('nav-overlay');
   if (overlay) {
