@@ -15,11 +15,11 @@ const SERVER_CATALOG = {
     name: 'Semi silk Saree',
     price: 650,
     category: 'silk',
-    image: 'images/green_turquoise_saree.webp',
-    images: ['images/green_turquoise_saree.webp'],
+    image: 'images/IMG_6514_enhanced_straight.webp',
+    images: ['images/IMG_6514_enhanced_straight.webp', 'images/IMG_6515_enhanced_straight.webp', 'images/IMG_6516_enhanced_straight.webp'],
     colors: [
-      { id: 'green', name: 'Olive Green', hex: '#7A8C18', borderHex: '#0892A5', image: 'images/green_turquoise_saree.webp', images: ['images/green_turquoise_saree.webp'] },
-      { id: 'yellow', name: 'Mustard Yellow', hex: '#E5A510', borderHex: '#B2184B', image: 'images/IMG_6514_enhanced_straight.webp', images: ['images/IMG_6514_enhanced_straight.webp', 'images/IMG_6515_enhanced_straight.webp', 'images/IMG_6516_enhanced_straight.webp'] }
+      { id: 'yellow', name: 'Mustard Yellow', hex: '#E5A510', borderHex: '#B2184B', image: 'images/IMG_6514_enhanced_straight.webp', images: ['images/IMG_6514_enhanced_straight.webp', 'images/IMG_6515_enhanced_straight.webp', 'images/IMG_6516_enhanced_straight.webp'] },
+      { id: 'green', name: 'Olive Green', hex: '#7A8C18', borderHex: '#0892A5', image: 'images/green_turquoise_saree.webp', images: ['images/green_turquoise_saree.webp'] }
     ]
   },
   4: {

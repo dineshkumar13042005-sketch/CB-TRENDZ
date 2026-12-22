@@ -49,23 +49,14 @@ const PRODUCTS = [
     name: 'Semi silk Saree',
     price: 650,
     category: 'silk',
-    image: 'images/green_turquoise_saree.webp',
+    image: 'images/IMG_6514_enhanced_straight.webp',
     images: [
-      'images/green_turquoise_saree.webp'
+      'images/IMG_6514_enhanced_straight.webp',
+      'images/IMG_6515_enhanced_straight.webp',
+      'images/IMG_6516_enhanced_straight.webp'
     ],
-    selectedColor: 'green',
+    selectedColor: 'yellow',
     colors: [
-      {
-        id: 'green',
-        name: 'Olive Green',
-        label: 'Green',
-        hex: '#7A8C18',
-        borderHex: '#0892A5',
-        image: 'images/green_turquoise_saree.webp',
-        images: [
-          'images/green_turquoise_saree.webp'
-        ]
-      },
       {
         id: 'yellow',
         name: 'Mustard Yellow',
@@ -77,6 +68,17 @@ const PRODUCTS = [
           'images/IMG_6514_enhanced_straight.webp',
           'images/IMG_6515_enhanced_straight.webp',
           'images/IMG_6516_enhanced_straight.webp'
+        ]
+      },
+      {
+        id: 'green',
+        name: 'Olive Green',
+        label: 'Green',
+        hex: '#7A8C18',
+        borderHex: '#0892A5',
+        image: 'images/green_turquoise_saree.webp',
+        images: [
+          'images/green_turquoise_saree.webp'
         ]
       }
     ],
