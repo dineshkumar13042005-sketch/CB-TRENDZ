@@ -3047,9 +3047,6 @@ function openCheckoutModalWithItems(items) {
 
   modal.classList.add('open');
   document.body.classList.add('no-scroll');
-  if (window.CBMetaTracker) {
-    window.CBMetaTracker.trackViewContent(p);
-  }
 }
 
 function closeCheckoutModal() {
